@@ -127,7 +127,15 @@ body.lock #top .tabs,body.lock #flag{display:none}
 #rHead>div:first-child{flex:1;min-width:0}
 #rHead h2,#rStep,#rNext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rNext{font-size:14px;font-weight:700;color:#cfcfcf;background:#111;border-radius:10px;padding:7px 10px}
-#rSub{flex-wrap:wrap}#rSub span{white-space:nowrap}
+#rSub{flex-wrap:wrap}
+#rNextRow{display:flex;gap:6px;align-items:stretch}#rNextRow #rNext{flex:1;min-width:0}
+#rReset{flex:none;min-height:36px;padding:0 10px;font-size:13px;font-weight:700;color:var(--dim);display:flex;gap:6px;align-items:center;background:#111}
+#rReset.warn{background:#3a1414;color:#ffb3b3}
+#rLogin{position:fixed;inset:auto 0 0 0;background:#0b0b0b;border-top:1px solid #222;padding:14px 12px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:20}
+#rLogin .row{display:flex;gap:8px}#rLogin input{flex:1;min-width:0;background:#000;border:1px solid #333;border-radius:10px;padding:8px 10px;font-size:16px;min-height:44px}
+#rLogin button{background:linear-gradient(90deg,var(--c1),var(--c2));color:#000;font-weight:800}
+#rLogin .err{color:var(--red);font-size:14px}
+svg{display:block}#rSub span{white-space:nowrap}
 #rHead h2{font-size:22px;font-weight:900;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
 #remote .bar{height:18px}
 #rDots{gap:3px}#rDots span{height:20px;border-radius:5px;font-size:11px}
@@ -155,15 +163,15 @@ body.lock #top .tabs,body.lock #flag{display:none}
   <div id="rDots" class="segs"></div>
   <div class="gbar" id="rGlob"><i id="rgFill"></i><u id="rgZone"></u><b id="rgPlan"></b></div>
   <div id="rSub" class="num"><span id="rSec"></span><span id="rShow"></span></div>
-  <div id="rNext"></div>
+  <div id="rNextRow"><div id="rNext"></div><button id="rReset" aria-label="reset"></button></div>
   <div id="rSecs"></div>
   <textarea id="rNote" rows="2"></textarea>
   <div id="rPad">
-    <button data-a="prevStep">◀<small data-t="prevStep"></small></button>
-    <button data-a="nextStep" class="go" style="grid-column:span 2">▶<small data-t="nextStep"></small></button>
-    <button data-a="prevSec">⏮<small data-t="prevSec"></small></button>
+    <button data-a="prevStep"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><small data-t="prevStep"></small></button>
+    <button data-a="nextStep" class="go" style="grid-column:span 2"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><small data-t="nextStep"></small></button>
+    <button data-a="prevSec"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 5l-7 7 7 7"/></svg><small data-t="prevSec"></small></button>
     <button data-a="play" class="big" id="rPlay"></button>
-    <button data-a="nextSec">⏭<small data-t="nextSec"></small></button>
+    <button data-a="nextSec"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 5l7 7-7 7"/></svg><small data-t="nextSec"></small></button>
   </div>
 </section>
 
@@ -186,6 +194,7 @@ body.lock #top .tabs,body.lock #flag{display:none}
 #edit label.ck{display:flex;gap:8px;align-items:center}
 #edit label.ck input{width:22px;min-height:22px}
 </style>
+<div id="rLogin" class="hide"><b id="lgTitle"></b><div class="row"><input id="lgU" autocomplete="username" value="outracousa"><input id="lgP" type="password" autocomplete="current-password"></div><div class="row"><button id="lgGo" style="flex:1"></button></div><div class="err" id="lgErr"></div></div>
 <section id="edit" class="hide"></section>
 <style>
 #cfg{max-width:900px;margin:0 auto;padding:14px 12px 60px;display:flex;flex-direction:column;gap:14px}
@@ -219,7 +228,7 @@ const DEF_SECS=()=>[
   {n:'Momento Óscar',d:90,h:'Todos saen. Scrooge no centro: alegato. Debe cambiar?'},
   {n:'Volta ao presente',d:120,h:'Cambia de verdade ou non? Fin.'}]},
  {id:'belen',title:'Asasinato no Belén',kind:'belen',cfg:{i:120,m:300,e:90,f:120}},
- {id:'peixes',title:'Os peixes no río',kind:'vil',cfg:{i:150,s:240}},
+ {id:'peixes',title:'Panxoliña: Los peces en el río',kind:'vil',cfg:{i:150,s:240}},
 ];
 const NAR=(i,d)=>({id:'nar'+i,nar:true,title:'Narrador',kind:'gen',d});
 const weave=(g,f)=>{f=f||{narI:300,narD:120};const o=[];g.forEach((x,i)=>{o.push(NAR(i,i?f.narD:f.narI));o.push(x)});o.push(NAR('fin',f.narD));return o};
@@ -240,10 +249,10 @@ es:{bPub:'Público: personajes, cartas y presentación',bImpro:'Impro',bConf:'El
 ca:{bPub:'Públic: personatges, cartes i presentació',bImpro:'Impro',bConf:'L\'assassí confessa i recapitula',vPact:'Assaig i pacte de la tornada amb el públic',vSong:'Cançó sencera',dImpro:'Impro',hBelen:'Cartes repartides: moren en ordre. Al final, l\'assassí confessa i recapitula la història.',hVil:'Una estrofa per persona. Acaba amb la tornada.'},
 eu:{bPub:'Publikoa: pertsonaiak, kartak eta aurkezpena',bImpro:'Inpro',bConf:'Hiltzaileak aitortu eta laburbiltzen du',vPact:'Leloaren entsegua publikoarekin',vSong:'Abesti osoa',dImpro:'Inpro',hBelen:'Kartak banatuta: ordenan hiltzen dira. Amaieran, hiltzaileak aitortu eta istorioa laburbiltzen du.',hVil:'Ahapaldi bat pertsona bakoitzeko. Leloarekin amaitu.'}};
 for(const k in L2)Object.assign(L[k],L2[k]);
-Object.assign(L.gl,{cia:'Compañía',newCia:'Compañía nova',durMin:'Duración obxectivo mín.',durMax:'Duración obxectivo máx.',endWant:'Fin desexado',target:'obxectivo',linkStage:'Ligazón da pantalla (tablet)',linkRemote:'Ligazón do mando (móbil)',copy2:'Copiar',copied:'Copiada',unlockHint:'Nas ligazóns de directo non se ven as pestanas. Toca 3 veces o punto de conexión para recuperalas.',cfg:'Axustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Gárdase en cada dispositivo e compártese en directo',saveCloud:'Gardado en Supabase',fmtName:'Nome do formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show novo',newFmt:'Formato novo',copy:'copia',free:'sen límite',onTime:'en tempo',late:'tarde',early:'adiantados',before:'Antes de',closing:'Peche do show',nar:'Narrador',hNar:'O narrador presenta o xogo.',hNarEnd:'O narrador pecha o show.',narEd:'Narrador antes (0 = sen)'});
-Object.assign(L.es,{cia:'Compañía',newCia:'Compañía nueva',durMin:'Duración objetivo mín.',durMax:'Duración objetivo máx.',endWant:'Fin deseado',target:'objetivo',linkStage:'Enlace de la pantalla (tablet)',linkRemote:'Enlace del mando (móvil)',copy2:'Copiar',copied:'Copiado',unlockHint:'En los enlaces de directo no se ven las pestañas. Toca 3 veces el punto de conexión para recuperarlas.',cfg:'Ajustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Se guarda en cada dispositivo y se comparte en directo',saveCloud:'Guardado en Supabase',fmtName:'Nombre del formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show nuevo',newFmt:'Formato nuevo',copy:'copia',free:'sin límite',onTime:'en tiempo',late:'tarde',early:'adelantados',before:'Antes de',closing:'Cierre del show',nar:'Narrador',hNar:'El narrador presenta el juego.',hNarEnd:'El narrador cierra el show.',narEd:'Narrador antes (0 = sin)'});
-Object.assign(L.ca,{cia:'Companyia',newCia:'Companyia nova',durMin:'Durada objectiu mín.',durMax:'Durada objectiu màx.',endWant:'Fi desitjat',target:'objectiu',linkStage:'Enllaç de la pantalla (tauleta)',linkRemote:'Enllaç del comandament (mòbil)',copy2:'Copiar',copied:'Copiat',unlockHint:'Als enllaços de directe no es veuen les pestanyes. Toca 3 cops el punt de connexió per recuperar-les.',cfg:'Ajustos',estim:'estimat',active:'Xou actiu',room:'Sala',saveLocal:'Es desa a cada dispositiu i es comparteix en directe',saveCloud:'Desat a Supabase',fmtName:'Nom del format',narI:'Narració inicial',narD:'Cada narració',shows:'Xous',isActive:'Actiu',activate:'Activar',dup:'Duplicar',newShow:'Xou nou',newFmt:'Format nou',copy:'còpia',free:'sense límit',onTime:'a temps',late:'tard',early:'avançats',before:'Abans de',closing:'Tancament del xou',nar:'Narrador',hNar:'El narrador presenta el joc.',hNarEnd:'El narrador tanca el xou.',narEd:'Narrador abans (0 = sense)'});
-Object.assign(L.eu,{cia:'Konpainia',newCia:'Konpainia berria',durMin:'Helburu iraupena min.',durMax:'Helburu iraupena max.',endWant:'Nahi den amaiera',target:'helburua',linkStage:'Pantailaren esteka (tableta)',linkRemote:'Agintearen esteka (mugikorra)',copy2:'Kopiatu',copied:'Kopiatuta',unlockHint:'Zuzeneko esteketan ez dira fitxak ikusten. Sakatu 3 aldiz konexio-puntua berreskuratzeko.',cfg:'Ezarpenak',estim:'gutxi gorabehera',active:'Ikuskizun aktiboa',room:'Gela',saveLocal:'Gailu bakoitzean gordetzen da eta zuzenean partekatzen da',saveCloud:'Supabasen gordeta',fmtName:'Formatuaren izena',narI:'Hasierako narrazioa',narD:'Narrazio bakoitza',shows:'Ikuskizunak',isActive:'Aktiboa',activate:'Aktibatu',dup:'Bikoiztu',newShow:'Ikuskizun berria',newFmt:'Formatu berria',copy:'kopia',free:'mugarik gabe',onTime:'garaiz',late:'berandu',early:'aurreratuta',before:'Aurretik:',closing:'Ikuskizunaren itxiera',nar:'Narratzailea',hNar:'Narratzaileak jokoa aurkezten du.',hNarEnd:'Narratzaileak ikuskizuna ixten du.',narEd:'Narratzailea aurretik (0 = gabe)'});
+Object.assign(L.gl,{resetShort:'Reiniciar show',sure2:'Seguro?',resetHelp:'Reiniciar o show: volve ao principio e pon todos os reloxos a cero (toca dúas veces).',resetShow:'Reiniciar o show desde cero',lgTitle:'Entra para levar o directo',lgGo:'Entrar',lgPass:'Contrasinal',lgBad:'Usuario ou contrasinal incorrectos',lgAs:'Sesión iniciada como',lgOut:'Saír',cia:'Compañía',newCia:'Compañía nova',durMin:'Duración obxectivo mín.',durMax:'Duración obxectivo máx.',endWant:'Fin desexado',target:'obxectivo',linkStage:'Ligazón da pantalla (tablet)',linkRemote:'Ligazón do mando (móbil)',copy2:'Copiar',copied:'Copiada',unlockHint:'Nas ligazóns de directo non se ven as pestanas. Toca 3 veces o punto de conexión para recuperalas.',cfg:'Axustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Gárdase en cada dispositivo e compártese en directo',saveCloud:'Gardado en Supabase',fmtName:'Nome do formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show novo',newFmt:'Formato novo',copy:'copia',free:'sen límite',onTime:'en tempo',late:'tarde',early:'adiantados',before:'Antes de',closing:'Peche do show',nar:'Narrador',hNar:'O narrador presenta o xogo.',hNarEnd:'O narrador pecha o show.',narEd:'Narrador antes (0 = sen)'});
+Object.assign(L.es,{resetShort:'Reiniciar show',sure2:'¿Seguro?',resetHelp:'Reiniciar el show: vuelve al principio y pone todos los relojes a cero (toca dos veces).',resetShow:'Reiniciar el show desde cero',lgTitle:'Entra para llevar el directo',lgGo:'Entrar',lgPass:'Contraseña',lgBad:'Usuario o contraseña incorrectos',lgAs:'Sesión iniciada como',lgOut:'Salir',cia:'Compañía',newCia:'Compañía nueva',durMin:'Duración objetivo mín.',durMax:'Duración objetivo máx.',endWant:'Fin deseado',target:'objetivo',linkStage:'Enlace de la pantalla (tablet)',linkRemote:'Enlace del mando (móvil)',copy2:'Copiar',copied:'Copiado',unlockHint:'En los enlaces de directo no se ven las pestañas. Toca 3 veces el punto de conexión para recuperarlas.',cfg:'Ajustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Se guarda en cada dispositivo y se comparte en directo',saveCloud:'Guardado en Supabase',fmtName:'Nombre del formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show nuevo',newFmt:'Formato nuevo',copy:'copia',free:'sin límite',onTime:'en tiempo',late:'tarde',early:'adelantados',before:'Antes de',closing:'Cierre del show',nar:'Narrador',hNar:'El narrador presenta el juego.',hNarEnd:'El narrador cierra el show.',narEd:'Narrador antes (0 = sin)'});
+Object.assign(L.ca,{resetShort:'Reiniciar xou',sure2:'Segur?',resetHelp:'Reiniciar el xou: torna al principi i posa tots els rellotges a zero (toca dues vegades).',resetShow:'Reiniciar el xou des de zero',lgTitle:'Entra per portar el directe',lgGo:'Entrar',lgPass:'Contrasenya',lgBad:'Usuari o contrasenya incorrectes',lgAs:'Sessió iniciada com',lgOut:'Sortir',cia:'Companyia',newCia:'Companyia nova',durMin:'Durada objectiu mín.',durMax:'Durada objectiu màx.',endWant:'Fi desitjat',target:'objectiu',linkStage:'Enllaç de la pantalla (tauleta)',linkRemote:'Enllaç del comandament (mòbil)',copy2:'Copiar',copied:'Copiat',unlockHint:'Als enllaços de directe no es veuen les pestanyes. Toca 3 cops el punt de connexió per recuperar-les.',cfg:'Ajustos',estim:'estimat',active:'Xou actiu',room:'Sala',saveLocal:'Es desa a cada dispositiu i es comparteix en directe',saveCloud:'Desat a Supabase',fmtName:'Nom del format',narI:'Narració inicial',narD:'Cada narració',shows:'Xous',isActive:'Actiu',activate:'Activar',dup:'Duplicar',newShow:'Xou nou',newFmt:'Format nou',copy:'còpia',free:'sense límit',onTime:'a temps',late:'tard',early:'avançats',before:'Abans de',closing:'Tancament del xou',nar:'Narrador',hNar:'El narrador presenta el joc.',hNarEnd:'El narrador tanca el xou.',narEd:'Narrador abans (0 = sense)'});
+Object.assign(L.eu,{resetShort:'Berrabiarazi',sure2:'Ziur?',resetHelp:'Ikuskizuna berrabiarazi: hasierara itzuli eta erloju guztiak zerora (sakatu bi aldiz).',resetShow:'Ikuskizuna zerotik berrabiarazi',lgTitle:'Sartu zuzenekoa eramateko',lgGo:'Sartu',lgPass:'Pasahitza',lgBad:'Erabiltzaile edo pasahitz okerra',lgAs:'Saioa hasita:',lgOut:'Irten',cia:'Konpainia',newCia:'Konpainia berria',durMin:'Helburu iraupena min.',durMax:'Helburu iraupena max.',endWant:'Nahi den amaiera',target:'helburua',linkStage:'Pantailaren esteka (tableta)',linkRemote:'Agintearen esteka (mugikorra)',copy2:'Kopiatu',copied:'Kopiatuta',unlockHint:'Zuzeneko esteketan ez dira fitxak ikusten. Sakatu 3 aldiz konexio-puntua berreskuratzeko.',cfg:'Ezarpenak',estim:'gutxi gorabehera',active:'Ikuskizun aktiboa',room:'Gela',saveLocal:'Gailu bakoitzean gordetzen da eta zuzenean partekatzen da',saveCloud:'Supabasen gordeta',fmtName:'Formatuaren izena',narI:'Hasierako narrazioa',narD:'Narrazio bakoitza',shows:'Ikuskizunak',isActive:'Aktiboa',activate:'Aktibatu',dup:'Bikoiztu',newShow:'Ikuskizun berria',newFmt:'Formatu berria',copy:'kopia',free:'mugarik gabe',onTime:'garaiz',late:'berandu',early:'aurreratuta',before:'Aurretik:',closing:'Ikuskizunaren itxiera',nar:'Narratzailea',hNar:'Narratzaileak jokoa aurkezten du.',hNarEnd:'Narratzaileak ikuskizuna ixten du.',narEd:'Narratzailea aurretik (0 = gabe)'});
 const FL={
 gl:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M0 0h5l25 16.7V20h-5L0 3.3z" fill="#0099d6"/></svg>',
 ca:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fcdd09"/><g fill="#da121a"><rect y="2.2" width="30" height="2.2"/><rect y="6.7" width="30" height="2.2"/><rect y="11.1" width="30" height="2.2"/><rect y="15.6" width="30" height="2.2"/></g></svg>',
@@ -251,6 +260,9 @@ eu:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#d52b1e"/><path 
 es:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#c60b1e"/><rect y="5" width="30" height="10" fill="#ffc400"/></svg>'};
 
 const $=id=>document.getElementById(id);
+const SV='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+const ICO={play:'<path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>',pause:'<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>'};
+const ic=(k,w)=>SV.replace(/width="26" height="26"/,w?'width="'+w+'" height="'+w+'"':'width="26" height="26"')+ICO[k]+'</svg>';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let lang=ls.get('esc_lang')||'gl', mode=ls.get('esc_mode')||'remote';
@@ -272,7 +284,7 @@ function steps(sec){
  if(sec.nar===true){const i=P.secs.indexOf(sec);const nx=P.secs.slice(i+1).find(x=>x.nar!==true);return [{n:nx?T('before')+' '+nx.title:T('closing'),d:sec.d||0,h:T(nx?'hNar':'hNarEnd'),ci:0}]}
  return baseSteps(sec).map((x,i)=>({...x,ci:i}));
 }
-function norm(){if(!P.v||P.v<3){const g=P.secs.filter(x=>x.id!=='peche'&&x.nar!==true);g.forEach(x=>{delete x.nar});P.secs=weave(g);P.v=3}if(P.v===3){P.secs.forEach(x=>{if(x.nar===true)x.d=0});P.v=4}if(P.v<5){const f=fmtOf();let fi=true;P.secs.forEach(x=>{if(x.nar===true){x.d=fi?f.narI:f.narD;fi=false}});P.v=5}if(P.v<6){if(!P.end)P.end='22:00';if(P.start==='20:30')P.start='20:40';P.v=6}}
+function norm(){if(!P.v||P.v<3){const g=P.secs.filter(x=>x.id!=='peche'&&x.nar!==true);g.forEach(x=>{delete x.nar});P.secs=weave(g);P.v=3}if(P.v===3){P.secs.forEach(x=>{if(x.nar===true)x.d=0});P.v=4}if(P.v<5){const f=fmtOf();let fi=true;P.secs.forEach(x=>{if(x.nar===true){x.d=fi?f.narI:f.narD;fi=false}});P.v=5}if(P.v<6){if(!P.end)P.end='22:00';if(P.start==='20:30')P.start='20:40';P.v=6}if(P.v<7){P.secs.forEach(x=>{if(x.id==='peixes'&&x.title==='Os peixes no río')x.title='Panxoliña: Los peces en el río'});P.v=7}}
 const gIdx=si=>P.secs.slice(0,si).filter(x=>x.nar!==true).length;
 function baseSteps(sec){
  if(sec.kind==='belen'){
@@ -295,10 +307,15 @@ let db=null,ch=null,sb=null,noTable=false,wP=false,wL=false,qP=false,qL=false,up
 const SB_URL='https://ofupwqrzbtzykvnyocue.supabase.co',SB_KEY='sb_publishable_bGQqNOI6ibX5yk_5ll8C9A_QYqknqLZ';
 const SALA=((new URLSearchParams(location.search).get('sala'))||'outracousa').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40)||'outracousa';
 const clone=o=>JSON.parse(JSON.stringify(o));
-function persist(id,doc,ms){if(!sb||noTable)return;clearTimeout(upT[id]);upT[id]=setTimeout(async()=>{try{const r=await sb.from('esc_docs').upsert({id,data:clone(doc),updated_at:new Date().toISOString()});if(r.error)noTable=true}catch(e){noTable=true}},ms)}
+let TOK=ls.get('esc_tok')||'';
+const canCtl=()=>!sb||!!TOK;
+function persist(id,doc,ms){if(!sb||noTable||!TOK)return;clearTimeout(upT[id]);upT[id]=setTimeout(async()=>{try{const r=await sb.rpc('esc_save',{p_token:TOK,p_id:id,p_data:clone(doc)});if(r.error)noTable=true;else if(r.data===false){TOK='';ls.set('esc_tok','');render()}}catch(e){}},ms)}
+async function login(u,pw){if(!sb)return false;try{const r=await sb.rpc('esc_login',{p_user:u,p_pass:pw});if(r.data){TOK=r.data;ls.set('esc_tok',TOK);write('p');write('l');render();return true}}catch(e){}return false}
+async function logout(){try{if(sb&&TOK)await sb.rpc('esc_logout',{p_token:TOK})}catch(e){}TOK='';ls.set('esc_tok','');render()}
 async function write(which){
  const doc=which==='p'?LIB:S;
  ls.set(which==='p'?'esc_lib':'esc_live',doc);
+ if(!canCtl())return;
  if(ch){try{ch.send({type:'broadcast',event:which==='p'?'lib':'l',payload:clone(doc)})}catch(e){}persist((which==='p'?'lib:':'live:')+SALA,doc,which==='p'?500:1500);return}
  if(!db)return;
  if(which==='p'){if(wP){qP=true;return}wP=true}else{if(wL){qL=true;return}wL=true}
@@ -306,18 +323,20 @@ async function write(which){
  if(which==='p'){wP=false;if(qP){qP=false;write('p')}}else{wL=false;if(qL){qL=false;write('l')}}
 }
 function commitL(){S.t=now();clamp();write('l');render()}
-function commitP(re){P.t=now();LIB.t=now();clamp();write('p');if(re!==false)render()}
+function commitP(re){if(!canCtl()){render();return}P.t=now();LIB.t=now();clamp();write('p');if(re!==false)render()}
 function adoptLib(d){if(d&&d.shows&&d.formats&&(d.t||0)>(LIB.t||0)){LIB=clone(d);normLib();P=activePlan();ls.set('esc_lib',LIB);clamp();renderSoft()}}
 function adoptL(d){if(d&&typeof d.s==='number'&&(d.t||0)>(S.t||0)){S=clone(d);ls.set('esc_live',S);clamp();renderSoft()}}
 function loadJS(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function startSupabase(){
  try{await loadJS('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js')}catch(e){setDot(false);return}
  sb=window.supabase.createClient(SB_URL,SB_KEY);
+ if(TOK){try{const r=await sb.rpc('esc_check',{p_token:TOK});if(!r.error&&!r.data){TOK='';ls.set('esc_tok','')}}catch(e){}}
+ render();
  try{const r=await sb.from('esc_docs').select('id,data').in('id',['lib:'+SALA,'live:'+SALA]);if(r.error)noTable=true;else for(const row of r.data||[]){if(row.id.startsWith('lib:'))adoptLib(row.data);else adoptL(row.data)}}catch(e){noTable=true}
  const c=sb.channel('escaleta-'+SALA,{config:{broadcast:{self:false},presence:{key:Math.random().toString(36).slice(2)}}});
  c.on('broadcast',{event:'lib'},m=>adoptLib(m.payload));
  c.on('broadcast',{event:'l'},m=>adoptL(m.payload));
- c.on('presence',{event:'join'},()=>{if(LIB.t)write('p');if(S.t)write('l')});
+ c.on('presence',{event:'join'},()=>{if(!canCtl())return;if(LIB.t)write('p');if(S.t)write('l')});
  c.subscribe(async st=>{if(st==='SUBSCRIBED'){ch=c;setDot(true);try{await c.track({on:1})}catch(e){}}else if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT'){setDot(false)}});
 }
 (async()=>{
@@ -331,9 +350,9 @@ async function startSupabase(){
 function setDot(on){const d=$('dot');d.className=on?'on':'';d.title=T(on?'on':'off')}
 
 /* ---------- actions ---------- */
-function go(s,k){const t=now();S.log=S.log||{};S.log[S.s+'.'+S.k]=S.acc+(S.on?t-S.at:0);S.s=s;S.k=k;S.acc=S.log[s+'.'+k]||0;S.at=t;commitL()}
+function go(s,k){if(!canCtl())return;const t=now();S.log=S.log||{};S.log[S.s+'.'+S.k]=S.acc+(S.on?t-S.at:0);S.s=s;S.k=k;S.acc=S.log[s+'.'+k]||0;S.at=t;commitL()}
 const A={
- play(){const t=now();if(S.on){S.acc+=t-S.at;S.on=false}else{S.at=t;S.on=true;if(!S.sh)S.sh=t;wake()}commitL()},
+ play(){if(!canCtl())return;const t=now();if(S.on){S.acc+=t-S.at;S.on=false}else{S.at=t;S.on=true;if(!S.sh)S.sh=t;wake()}commitL()},
  nextStep(){const m=steps(P.secs[S.s]).length;if(S.k<m-1)go(S.s,S.k+1);else if(S.s<P.secs.length-1)go(S.s+1,0)},
  prevStep(){if(S.k>0)go(S.s,S.k-1);else if(S.s>0)go(S.s-1,Math.max(0,steps(P.secs[S.s-1]).length-1))},
  nextSec(){if(S.s<P.secs.length-1)go(S.s+1,0)},
@@ -349,6 +368,8 @@ function render(){
  for(const m of ['stage','remote','edit','cfg']){$(m).classList.toggle('hide',m!==mode);const b=$('tb-'+m);b.textContent=T(m);b.setAttribute('aria-pressed',m===mode)}
  $('flagbtn').innerHTML=FL[lang];
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+ const needL=!canCtl()&&mode!=='stage';$('rLogin').classList.toggle('hide',!needL);$('lgTitle').textContent=T('lgTitle');$('lgGo').textContent=T('lgGo');$('lgP').placeholder=T('lgPass');
+ const rr=$('rReset');if(!rr.classList.contains('warn'))rr.innerHTML=ic('reset',18)+esc(T('resetShort'));
  if(mode==='edit')renderEdit();else if(mode==='cfg')renderCfg();else renderLive();
  tick();
 }
@@ -399,7 +420,7 @@ function renderLive(){
   $('rSecs').innerHTML=P.secs.map((x,i)=>`<button data-sec="${i}" class="${i===S.s?'now':''}${x.nar===true?' nar':''}">${x.nar===true?'N':(gIdx(i)+1)+'. '+esc(x.title)}</button>`).join('');
   const ta=$('rNote');if(document.activeElement!==ta)ta.value=note;
   ta.placeholder=noteLab(sec)+' — '+T('notePh');
-  $('rPlay').innerHTML=(S.on?'❚❚':'▶')+'<small>'+esc(T(S.on?'pause':'play'))+'</small>';
+  $('rPlay').innerHTML=ic(S.on?'pause':'play')+'<small>'+esc(T(S.on?'pause':'play'))+'</small>';
   const nb=$('rSecs').querySelector('.now');if(nb)nb.scrollIntoView({block:'nearest',inline:'center'});
  }
 }
@@ -451,12 +472,12 @@ function tick(){
 function renderEdit(){
  const total=P.secs.reduce((a,b)=>a+secDur(b),0);
  let h=`<div class="card"><div class="row"><label style="flex:3 1 200px">${esc(T('title'))}<input data-p="title" value="${esc(P.title)}"></label><label style="flex:1 1 90px">${esc(T('start'))}<input data-p="start" type="time" value="${esc(P.start)}"></label><label style="flex:1 1 90px">${esc(T('endWant'))}<input data-p="end" type="time" value="${esc(P.end||'')}"></label></div><div class="tot num">${esc(fmtOf().name)} · ${esc(activeShow().name)} — ${esc(T('total'))}: <b>${fmt(total)}</b></div></div>`;
- h+=`<div class="card"><h3>${esc(T('cast'))}</h3>`+P.cast.map((c,i)=>`<div class="row"><input data-p="cast.${i}.n" value="${esc(c.n)}" placeholder="${esc(T('name'))}"><input data-p="cast.${i}.ch" value="${esc(c.ch)}" placeholder="${esc(T('ch'))}"><input class="s" data-p="cast.${i}.cd" value="${esc(c.cd)}" placeholder="${esc(T('cd'))}"><button class="x" data-e="delCast" data-i="${i}" aria-label="x">✕</button></div>`).join('')+`<div class="tools"><button data-e="addCast">+ ${esc(T('add'))}</button></div></div>`;
+ h+=`<div class="card"><h3>${esc(T('cast'))}</h3>`+P.cast.map((c,i)=>`<div class="row"><input data-p="cast.${i}.n" value="${esc(c.n)}" placeholder="${esc(T('name'))}"><input data-p="cast.${i}.ch" value="${esc(c.ch)}" placeholder="${esc(T('ch'))}"><input class="s" data-p="cast.${i}.cd" value="${esc(c.cd)}" placeholder="${esc(T('cd'))}"><button class="x" data-e="delCast" data-i="${i}" aria-label="x">${ic('x',20)}</button></div>`).join('')+`<div class="tools"><button data-e="addCast">+ ${esc(T('add'))}</button></div></div>`;
  P.secs.forEach((s,i)=>{
-  if(s.nar===true){h+=`<div class="card nar"><div class="row"><span class="ar" style="flex:0 0 auto;color:#ffb86b;font-weight:900">${esc(T('nar'))}</span><input class="num s" data-p="secs.${i}.d" data-ty="dur" value="${fmt(s.d||0)}" aria-label="${esc(T('dur'))}"><span class="tot" style="flex:0 0 auto">${esc(T('estim'))}</span><button class="x" data-e="up" data-i="${i}">↑</button><button class="x" data-e="down" data-i="${i}">↓</button><button class="x" data-e="delSec" data-i="${i}">✕</button></div></div>`;return}
-  h+=`<div class="card"><div class="row"><span class="ar" style="flex:0 0 28px;color:var(--gold);font-weight:900">${gIdx(i)+1}</span><input data-p="secs.${i}.title" value="${esc(s.title)}" aria-label="${esc(T('secTitle'))}"><button class="x" data-e="up" data-i="${i}">↑</button><button class="x" data-e="down" data-i="${i}">↓</button><button class="x" data-e="delSec" data-i="${i}">✕</button></div><div class="row"><input type="color" data-p="secs.${i}.c.0" data-ty="col" value="${(s.c||secCol(i))[0]}" aria-label="c1"><input type="color" data-p="secs.${i}.c.1" data-ty="col" value="${(s.c||secCol(i))[1]}" aria-label="c2"><div class="tot num">${fmt(secDur(s))}</div></div>`;
+  if(s.nar===true){h+=`<div class="card nar"><div class="row"><span class="ar" style="flex:0 0 auto;color:#ffb86b;font-weight:900">${esc(T('nar'))}</span><input class="num s" data-p="secs.${i}.d" data-ty="dur" value="${fmt(s.d||0)}" aria-label="${esc(T('dur'))}"><span class="tot" style="flex:0 0 auto">${esc(T('estim'))}</span><button class="x" data-e="up" data-i="${i}">${ic('up',20)}</button><button class="x" data-e="down" data-i="${i}">${ic('down',20)}</button><button class="x" data-e="delSec" data-i="${i}">${ic('x',20)}</button></div></div>`;return}
+  h+=`<div class="card"><div class="row"><span class="ar" style="flex:0 0 28px;color:var(--gold);font-weight:900">${gIdx(i)+1}</span><input data-p="secs.${i}.title" value="${esc(s.title)}" aria-label="${esc(T('secTitle'))}"><button class="x" data-e="up" data-i="${i}">${ic('up',20)}</button><button class="x" data-e="down" data-i="${i}">${ic('down',20)}</button><button class="x" data-e="delSec" data-i="${i}">${ic('x',20)}</button></div><div class="row"><input type="color" data-p="secs.${i}.c.0" data-ty="col" value="${(s.c||secCol(i))[0]}" aria-label="c1"><input type="color" data-p="secs.${i}.c.1" data-ty="col" value="${(s.c||secCol(i))[1]}" aria-label="c2"><div class="tot num">${fmt(secDur(s))}</div></div>`;
   if(s.kind==='gen'){
-   h+=s.steps.map((x,j)=>`<div class="stp"><input data-p="secs.${i}.steps.${j}.n" value="${esc(x.n)}" placeholder="${esc(T('stepName'))}"><input class="num" data-p="secs.${i}.steps.${j}.d" data-ty="dur" value="${fmt(x.d)}" placeholder="${esc(T('dur'))}"><input class="h" data-p="secs.${i}.steps.${j}.h" value="${esc(x.h)}" placeholder="${esc(T('hint'))}"><button data-e="delStep" data-i="${i}" data-j="${j}">✕</button></div>`).join('');
+   h+=s.steps.map((x,j)=>`<div class="stp"><input data-p="secs.${i}.steps.${j}.n" value="${esc(x.n)}" placeholder="${esc(T('stepName'))}"><input class="num" data-p="secs.${i}.steps.${j}.d" data-ty="dur" value="${fmt(x.d)}" placeholder="${esc(T('dur'))}"><input class="h" data-p="secs.${i}.steps.${j}.h" value="${esc(x.h)}" placeholder="${esc(T('hint'))}"><button data-e="delStep" data-i="${i}" data-j="${j}">${ic('x',20)}</button></div>`).join('');
    h+=`<div class="tools"><button data-e="addStep" data-i="${i}">+ ${esc(T('addStep'))}</button></div>`;
   }else{
    const f=s.kind==='belen'?[['i','bPub',120],['m','dImpro',300],['e','dEach',90],['f','bConf',120]]:[['i','vPact',150],['s','vSong',240]];
@@ -472,7 +493,7 @@ $('edit').addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)ret
 let armed=null;
 $('edit').addEventListener('click',e=>{
  const b=e.target.closest('[data-e]');if(!b)return;const a=b.dataset.e,i=+b.dataset.i,j=+b.dataset.j;
- if(b.classList.contains('confirm')||a==='delSec'){if(armed!==b){armed=b;b.dataset.old=b.textContent;b.textContent=T('sure');b.classList.add('warn');setTimeout(()=>{if(armed===b){armed=null;b.textContent=b.dataset.old;b.classList.remove('warn')}},3000);return}armed=null}
+ if(b.classList.contains('confirm')||a==='delSec'){if(armed!==b){armed=b;b.dataset.old=b.innerHTML;b.textContent=a==='delSec'?'?':T('sure');b.classList.add('warn');setTimeout(()=>{if(armed===b){armed=null;b.innerHTML=b.dataset.old;b.classList.remove('warn')}},3000);return}armed=null}
  if(a==='addCast')P.cast.push({n:'Impro '+(P.cast.length+1),ch:'',cd:''});
  if(a==='delCast')P.cast.splice(i,1);
  if(a==='addStep'){const s=P.secs[i].steps;const l=s[s.length-1];s.push({n:T('stepName')+' '+(s.length+1),d:l?l.d:60,h:''})}
@@ -483,7 +504,7 @@ $('edit').addEventListener('click',e=>{
  if(a==='addNar')P.secs.push({id:'nar'+now(),nar:true,title:'Narrador',kind:'gen',d:fmtOf().narD});
  if(a==='addSec')P.secs.push({id:'s'+now(),title:T('game')+' '+(P.secs.length+1),kind:'gen',steps:[{n:T('game'),d:300,h:''}]});
  if(a==='restore'){const sh=activeShow();sh.plan=DEF_PLAN();P=sh.plan;S=DEF_LIVE();commitL()}
- if(a==='resetShow'){S.sh=0;commitL();return}
+ if(a==='resetShow'){S=DEF_LIVE();commitL();return}
  commitP();
 });
 
@@ -491,16 +512,16 @@ $('edit').addEventListener('click',e=>{
 function renderCfg(){
  const base=location.origin+location.pathname,sq=SALA!=='outracousa'?'&sala='+SALA:'';
  const links=location.protocol.startsWith('http')&&!(window.claude&&window.claude.use)?[['linkStage',base+'?modo=pantalla'+sq],['linkRemote',base+'?modo=mando'+sq]]:[];
- let h=`<div class="card" style="--fc:var(--f1)"><h3>${esc(T('active'))}</h3><select id="selShow">`+LIB.formats.map(f=>`<optgroup label="${esc(f.name)}">`+LIB.shows.filter(x=>x.fid===f.id).map(x=>`<option value="${esc(x.id)}" ${x.id===LIB.active?'selected':''}>${esc(x.name)}${x.date?' · '+esc(x.date):''}</option>`).join('')+'</optgroup>').join('')+`</select><div class="dim">${esc(T('room'))}: ${esc(SALA)} · ${esc(T(sb&&!noTable?'saveCloud':'saveLocal'))}</div>`+
+ let h=`<div class="card" style="--fc:var(--f1)"><h3>${esc(T('active'))}</h3><select id="selShow">`+LIB.formats.map(f=>`<optgroup label="${esc(f.name)}">`+LIB.shows.filter(x=>x.fid===f.id).map(x=>`<option value="${esc(x.id)}" ${x.id===LIB.active?'selected':''}>${esc(x.name)}${x.date?' · '+esc(x.date):''}</option>`).join('')+'</optgroup>').join('')+`</select><div class="dim">${esc(T('room'))}: ${esc(SALA)} · ${esc(T(sb&&!noTable?'saveCloud':'saveLocal'))}</div>`+(sb?(TOK?`<div class="row"><span class="dim">${esc(T('lgAs'))} ${esc(SALA)}</span><button class="b" data-c="logout">${esc(T('lgOut'))}</button></div>`:''):'')+`<div class="row"><button class="b" data-c="resetShow">${ic('reset',18)}</button><span class="dim">${esc(T('resetHelp'))}</span></div>`+
   links.map(([k,u])=>`<div class="row"><span class="dim" style="flex:1 1 100%">${esc(T(k))}</span><input readonly value="${esc(u)}"><button class="b" data-c="copy" data-u="${esc(u)}">${esc(T('copy2'))}</button></div>`).join('')+(links.length?`<div class="dim">${esc(T('unlockHint'))}</div>`:'')+`</div>`;
  LIB.companies.forEach((c,ci)=>{
-  h+=`<div class="row" style="margin-top:6px"><input data-q="companies.${ci}.name" value="${esc(c.name)}" aria-label="${esc(T('cia'))}" style="font-weight:800;font-size:18px"><button class="x" data-c="delCia" data-i="${ci}" aria-label="x">✕</button></div>`;
+  h+=`<div class="row" style="margin-top:6px"><input data-q="companies.${ci}.name" value="${esc(c.name)}" aria-label="${esc(T('cia'))}" style="font-weight:800;font-size:18px"><button class="x" data-c="delCia" data-i="${ci}" aria-label="x">${ic('x',20)}</button></div>`;
   LIB.formats.forEach((f,fi)=>{ if(f.cid!==c.id)return;
-   h+=`<div class="card" style="--fc:${esc(f.c1)}"><div class="row"><input data-q="formats.${fi}.name" value="${esc(f.name)}" aria-label="${esc(T('fmtName'))}"><input type="color" data-q="formats.${fi}.c1" value="${esc(f.c1)}" aria-label="c1"><input type="color" data-q="formats.${fi}.c2" value="${esc(f.c2)}" aria-label="c2"><button class="x" data-c="delFmt" data-i="${fi}" aria-label="x">✕</button></div>
+   h+=`<div class="card" style="--fc:${esc(f.c1)}"><div class="row"><input data-q="formats.${fi}.name" value="${esc(f.name)}" aria-label="${esc(T('fmtName'))}"><input type="color" data-q="formats.${fi}.c1" value="${esc(f.c1)}" aria-label="c1"><input type="color" data-q="formats.${fi}.c2" value="${esc(f.c2)}" aria-label="c2"><button class="x" data-c="delFmt" data-i="${fi}" aria-label="x">${ic('x',20)}</button></div>
    <div class="row"><label>${esc(T('narI'))}<input class="num" data-q="formats.${fi}.narI" data-ty="dur" value="${fmt(f.narI)}"></label><label>${esc(T('narD'))}<input class="num" data-q="formats.${fi}.narD" data-ty="dur" value="${fmt(f.narD)}"></label></div>
    <div class="row"><label>${esc(T('durMin'))}<input class="num" data-q="formats.${fi}.durMin" data-ty="dur" value="${fmt(f.durMin)}"></label><label>${esc(T('durMax'))}<input class="num" data-q="formats.${fi}.durMax" data-ty="dur" value="${fmt(f.durMax)}"></label></div>
    <div class="dim">${esc(T('shows'))}</div>`+
-   LIB.shows.map((x,si)=>x.fid!==f.id?'':`<div class="row"><input data-q="shows.${si}.name" value="${esc(x.name)}"><input type="date" data-q="shows.${si}.date" value="${esc(x.date||'')}" style="flex:0 1 160px">${x.id===LIB.active?`<span class="act" style="padding:10px 12px;border-radius:12px;text-align:center">${esc(T('isActive'))}</span>`:`<button class="b" data-c="act" data-i="${si}">${esc(T('activate'))}</button>`}<button class="b" data-c="dup" data-i="${si}">${esc(T('dup'))}</button><button class="x" data-c="delShow" data-i="${si}" aria-label="x">✕</button></div>`).join('')+
+   LIB.shows.map((x,si)=>x.fid!==f.id?'':`<div class="row"><input data-q="shows.${si}.name" value="${esc(x.name)}"><input type="date" data-q="shows.${si}.date" value="${esc(x.date||'')}" style="flex:0 1 160px">${x.id===LIB.active?`<span class="act" style="padding:10px 12px;border-radius:12px;text-align:center">${esc(T('isActive'))}</span>`:`<button class="b" data-c="act" data-i="${si}">${esc(T('activate'))}</button>`}<button class="b" data-c="dup" data-i="${si}">${esc(T('dup'))}</button><button class="x" data-c="delShow" data-i="${si}" aria-label="x">${ic('x',20)}</button></div>`).join('')+
    `<div class="tools"><button data-c="newShow" data-i="${fi}">+ ${esc(T('newShow'))}</button></div></div>`;
   });
   h+=`<div class="tools"><button data-c="newFmt" data-i="${ci}">+ ${esc(T('newFmt'))}</button></div>`;
@@ -508,7 +529,7 @@ function renderCfg(){
  h+=`<div class="tools" style="margin-top:8px"><button data-c="newCia">+ ${esc(T('newCia'))}</button></div>`;
  $('cfg').innerHTML=h;
 }
-function libSave(){LIB.t=now();ls.set('esc_lib',LIB);write('p');render()}
+function libSave(){if(!canCtl()){render();return}LIB.t=now();ls.set('esc_lib',LIB);write('p');render()}
 function setActive(id){LIB.active=id;P=activePlan();S=DEF_LIVE();clamp();S.t=now();write('l');libSave()}
 function applyNar(f){LIB.shows.filter(x=>x.fid===f.id).forEach(sh=>{let fi=true;sh.plan.secs.forEach(x=>{if(x.nar===true){x.d=fi?f.narI:f.narD;fi=false}})})}
 $('cfg').addEventListener('change',e=>{
@@ -521,8 +542,10 @@ $('cfg').addEventListener('change',e=>{
 let armC=null;
 $('cfg').addEventListener('click',e=>{
  const b=e.target.closest('[data-c]');if(!b)return;const a=b.dataset.c,i=+b.dataset.i;
+ if(a==='logout'){logout();return}
+ if(a==='resetShow'){if(armC!==b){armC=b;b.classList.add('warn');setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn')}},3000);return}armC=null;b.classList.remove('warn');S=DEF_LIVE();commitL();return}
  if(a==='copy'){try{navigator.clipboard.writeText(b.dataset.u).then(()=>{b.textContent=T('copied')}).catch(()=>{})}catch(e){}return}
- if(a==='delShow'||a==='delFmt'||a==='delCia'){if(armC!==b){armC=b;b.classList.add('warn');b.textContent='?';setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn');b.textContent='✕'}},3000);return}armC=null}
+ if(a==='delShow'||a==='delFmt'||a==='delCia'){if(armC!==b){armC=b;b.classList.add('warn');b.textContent='?';setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn');b.innerHTML=ic('x',20)}},3000);return}armC=null}
  if(a==='act'){setActive(LIB.shows[i].id);return}
  if(a==='dup'){const o=LIB.shows[i],n=clone(o);n.id='s'+now();n.name=o.name+' ('+T('copy')+')';n.plan.notes={};LIB.shows.splice(i+1,0,n)}
  if(a==='delShow'){if(LIB.shows.length<2)return;const wasA=LIB.shows[i].id===LIB.active;LIB.shows.splice(i,1);if(wasA){setActive(LIB.shows[0].id);return}}
@@ -535,6 +558,9 @@ $('cfg').addEventListener('click',e=>{
 });
 
 /* ---------- events ---------- */
+{let arm=false,tm=null;const b=$('rReset');b.addEventListener('click',()=>{if(!canCtl())return;if(!arm){arm=true;b.classList.add('warn');b.innerHTML=ic('reset',18)+esc(T('sure2'));tm=setTimeout(()=>{arm=false;b.classList.remove('warn');b.innerHTML=ic('reset',18)+esc(T('resetShort'))},3000);return}clearTimeout(tm);arm=false;b.classList.remove('warn');S=DEF_LIVE();commitL()})}
+$('lgGo').addEventListener('click',async()=>{$('lgErr').textContent='';const ok=await login($('lgU').value.trim(),$('lgP').value);if(!ok)$('lgErr').textContent=T('lgBad');else $('lgP').value=''});
+$('lgP').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgGo').click()});
 {let n=0,tm=null;$('dot').addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,800);if(n>=3&&LOCK){LOCK='';render()}})}
 document.querySelectorAll('#top [data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('rPad').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]()});
