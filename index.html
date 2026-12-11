@@ -57,7 +57,7 @@ body.stage #top{opacity:.35}
 #sTitle{font-size:clamp(34px,6vw,96px);font-weight:900;letter-spacing:-.02em;background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.06em}
 #sStep{font-size:clamp(26px,4.2vw,64px);font-weight:800;margin-top:.4vh}
 #sClock{font-size:clamp(90px,19vw,300px);font-weight:900;letter-spacing:-.04em;line-height:.82;display:flex;align-items:baseline;gap:.15em}
-#sClock small{font-size:.24em;color:var(--dim);font-weight:700;letter-spacing:0}
+#sClock small{white-space:nowrap;font-size:.24em;color:var(--dim);font-weight:700;letter-spacing:0}
 #sClock.over{color:var(--red)}
 .bar{height:clamp(18px,4.2vh,46px);background:#151515;border-radius:99px;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px #1f1f1f}
 .bar i{position:absolute;inset:0 auto 0 0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--c1),var(--c2));box-shadow:0 0 24px -2px var(--c2);overflow:hidden}
@@ -94,7 +94,6 @@ body.stage #top{opacity:.35}
 .gbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ffc23d,#ff7a3d,#ff4d8d,#b14dff,#22b8ff,#3ddc97);background-size:var(--gw,100%) 100%;border-radius:99px}
 .gbar u{position:absolute;top:0;bottom:0;background:rgba(61,220,151,.22);border-left:2px solid #3ddc97;border-right:2px solid #3ddc97;text-decoration:none}
 #gB.late,#rShow.late{color:var(--red)}#gB.ok{color:var(--ok)}
-body.lock #top .tabs,body.lock #flag{display:none}
 .gbar b{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 8px #fff}
 #rGlob{height:10px}
 #sLine{display:flex;gap:4px;height:clamp(26px,4vh,40px)}
@@ -110,7 +109,7 @@ body.lock #top .tabs,body.lock #flag{display:none}
   <div class="main">
     <div><h1 id="sTitle"></h1><h2 id="sStep"></h2></div>
     <div id="sClock" class="num ar"></div>
-    <div><div class="bar"><i id="sBar"></i></div><div id="sLeft" class="num" style="margin-top:1vh"></div></div>
+    <div><div class="bar"><i id="sBar"></i><b class="lo" id="sLo"></b></div><div id="sLeft" class="num" style="margin-top:1vh"></div></div>
     <div id="sDots" class="segs"></div>
     <div id="sHint"></div>
   </div>
@@ -118,6 +117,7 @@ body.lock #top .tabs,body.lock #flag{display:none}
     <div id="sNoteBox" class="card2"><div class="lab" id="sNoteLab"></div><div id="sNote"></div></div>
     <div id="sExtra"></div>
   </aside>
+  <div id="sMsg" class="hide"></div>
   <div id="sGlob"><div class="gt num"><span id="gA"></span><span id="gD"></span><span id="gB"></span></div><div class="gbar"><i id="gFill"></i><u id="gZone"></u><b id="gPlan"></b></div><div id="sLine"></div></div>
 </section>
 
@@ -128,6 +128,12 @@ body.lock #top .tabs,body.lock #flag{display:none}
 #rHead h2,#rStep,#rNext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rNext{font-size:14px;font-weight:700;color:#cfcfcf;background:#111;border-radius:10px;padding:7px 10px}
 #rSub{flex-wrap:wrap}
+#rMsgRow{display:flex;gap:6px}#rMsg{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:0 10px;font-size:16px;min-height:44px}
+#rMsgGo{background:linear-gradient(90deg,var(--c1),var(--c2));color:#000;font-weight:800}#rMsgClr{padding:0 10px;color:var(--dim)}#rMsgClr.on{color:#fff;background:#3a1414}
+#rQuick{display:flex;gap:6px;overflow-x:auto}#rQuick button{flex:none;min-height:34px;font-size:13px;font-weight:700;border-radius:99px;padding:0 12px}
+#sMsg{position:fixed;left:50%;top:12vh;transform:translateX(-50%);max-width:92vw;z-index:30;background:linear-gradient(90deg,var(--f1,#ff4d8d),var(--f2,#ffc23d));color:#000;font:900 clamp(34px,6.5vw,96px)/1.05 Archivo,Inter,sans-serif;padding:2.4vh 3vw;border-radius:28px;text-align:center;box-shadow:0 20px 80px rgba(0,0,0,.7)}
+#sMsg.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+.bar .lo{position:absolute;top:0;bottom:0;width:3px;background:#fff;opacity:.8;z-index:2}
 #rNextRow{display:flex;gap:6px;align-items:stretch}#rNextRow #rNext{flex:1;min-width:0}
 #rReset{flex:none;min-height:36px;padding:0 10px;font-size:13px;font-weight:700;color:var(--dim);display:flex;gap:6px;align-items:center;background:#111}
 #rReset.warn{background:#3a1414;color:#ffb3b3}
@@ -159,13 +165,15 @@ svg{display:block}#rSub span{white-space:nowrap}
 </style>
 <section id="remote" class="hide">
   <div id="rHead"><div><h2 id="rTitle"></h2><div id="rStep"></div></div><div id="rClock" class="num ar"></div></div>
-  <div class="bar"><i id="rBar"></i></div>
+  <div class="bar"><i id="rBar"></i><b class="lo" id="rLo"></b></div>
   <div id="rDots" class="segs"></div>
   <div class="gbar" id="rGlob"><i id="rgFill"></i><u id="rgZone"></u><b id="rgPlan"></b></div>
   <div id="rSub" class="num"><span id="rSec"></span><span id="rShow"></span></div>
   <div id="rNextRow"><div id="rNext"></div><button id="rReset" aria-label="reset"></button></div>
   <div id="rSecs"></div>
   <textarea id="rNote" rows="2"></textarea>
+  <div id="rMsgRow"><input id="rMsg" maxlength="80"><button id="rMsgGo"></button><button id="rMsgClr" aria-label="x"></button></div>
+  <div id="rQuick"></div>
   <div id="rPad">
     <button data-a="prevStep"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><small data-t="prevStep"></small></button>
     <button data-a="nextStep" class="go" style="grid-column:span 2"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><small data-t="nextStep"></small></button>
@@ -188,6 +196,14 @@ svg{display:block}#rSub span{white-space:nowrap}
 #edit .stp button{padding:0;background:transparent;color:var(--dim)}
 @media (max-width:600px){#edit .stp{grid-template-columns:minmax(0,1fr) 78px 44px}#edit .stp .h{grid-column:1/-1}}
 #edit .tools{display:flex;gap:6px;flex-wrap:wrap}
+#edit .pt{display:grid;grid-template-columns:52px minmax(0,1fr) 54px 44px;gap:6px;padding:8px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+#edit .pt .lab{text-align:center;font-weight:900}
+#edit .pt .tmr{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#edit .pt .tmr select{flex:1 1 170px}#edit .pt .tmr input.num{flex:0 0 84px}
+#edit .pt .h{grid-column:1/-1}
+#edit .pt button{padding:0;background:transparent;color:var(--dim)}
+#edit select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;min-height:42px}
+#edit .addb{flex:1 1 220px;font-weight:700;background:linear-gradient(90deg,var(--f1,#ff4d8d),var(--f2,#ffc23d));color:#000;border:0}
 #edit .tools button{background:var(--bg);border:1px solid var(--line)}
 #edit .warn{background:#3a1414;color:#ffb3b3}
 #edit .tot{color:var(--dim)}
@@ -230,11 +246,18 @@ const DEF_SECS=()=>[
  {id:'belen',title:'Asasinato no Belén',kind:'belen',cfg:{i:120,m:300,e:90,f:120}},
  {id:'peixes',title:'Panxoliña: Los peces en el río',kind:'vil',cfg:{i:150,s:240}},
 ];
+function convSec(x){if(!x||x.nar===true||x.parts)return x;let p=[];const c=x.cfg||{};
+ if(x.kind==='belen')p=[{lab:'A',n:'Público: personaxes, cartas e presentación',tm:'fixed',d:c.i??120,warn:true},{lab:'B',n:'Impro',tm:'fixed',d:c.m??300,warn:true},{lab:'C',n:'O asasino confesa e recapitula',tm:'fixed',d:c.f??120,warn:true}];
+ else if(x.kind==='vil')p=[{lab:'1',n:'Ensaio e pacto do estribillo co público',tm:'fixed',d:c.i??150,warn:true},{lab:'2',n:'Canción enteira',tm:'fixed',d:c.s??240,warn:true}];
+ else p=(x.steps||[]).map((q,i)=>({lab:String(i+1),n:q.n,h:q.h||'',tm:'fixed',d:q.d||0,warn:true}));
+ if(x.id==='cap'){const G=[['#ff4d8d','#b14dff'],['#22b8ff','#7c5cff'],['#3ddc97','#22b8ff'],['#ffc23d','#ff4d8d']];p.forEach((q,i)=>q.c=G[i<3?0:i<6?1:i<9?2:3])}
+ x.parts=p;x.kind='blk';delete x.steps;delete x.cfg;return x}
+const DEF_BLOCKS=()=>DEF_SECS().map(x=>{convSec(x);x.id='b-'+x.id;return x});
 const NAR=(i,d)=>({id:'nar'+i,nar:true,title:'Narrador',kind:'gen',d});
 const weave=(g,f)=>{f=f||{narI:300,narD:120};const o=[];g.forEach((x,i)=>{o.push(NAR(i,i?f.narD:f.narI));o.push(x)});o.push(NAR('fin',f.narD));return o};
 const DEF_FMT=()=>({id:'avh',cid:'oc',name:'A verdadeira historia de…',c1:'#ff4d8d',c2:'#ffc23d',narI:300,narD:120,durMin:4500,durMax:5400});
 const DEF_PLAN=()=>({t:0,title:'A verdadeira historia do Nadal',start:'20:40',end:'22:00',
- cast:[1,2,3,4,5].map(i=>({n:'Impro '+i,ch:'',cd:''})),secs:weave(DEF_SECS()),notes:{},v:5});
+ cast:[1,2,3,4,5].map(i=>({n:'Impro '+i,ch:'',cd:''})),secs:weave(DEF_SECS().map(convSec)),notes:{},v:8});
 const DEF_LIB=pl=>({t:0,v:1,companies:[{id:'oc',name:'Outra Cousa'}],formats:[DEF_FMT()],shows:[{id:'nadal',fid:'avh',name:'Nadal',date:'2026-12-12',plan:pl||DEF_PLAN()}],active:'nadal'});
 const DEF_LIVE=()=>({t:0,s:0,k:0,on:false,at:0,acc:0,sh:0,log:{}});
 
@@ -249,10 +272,10 @@ es:{bPub:'Público: personajes, cartas y presentación',bImpro:'Impro',bConf:'El
 ca:{bPub:'Públic: personatges, cartes i presentació',bImpro:'Impro',bConf:'L\'assassí confessa i recapitula',vPact:'Assaig i pacte de la tornada amb el públic',vSong:'Cançó sencera',dImpro:'Impro',hBelen:'Cartes repartides: moren en ordre. Al final, l\'assassí confessa i recapitula la història.',hVil:'Una estrofa per persona. Acaba amb la tornada.'},
 eu:{bPub:'Publikoa: pertsonaiak, kartak eta aurkezpena',bImpro:'Inpro',bConf:'Hiltzaileak aitortu eta laburbiltzen du',vPact:'Leloaren entsegua publikoarekin',vSong:'Abesti osoa',dImpro:'Inpro',hBelen:'Kartak banatuta: ordenan hiltzen dira. Amaieran, hiltzaileak aitortu eta istorioa laburbiltzen du.',hVil:'Ahapaldi bat pertsona bakoitzeko. Leloarekin amaitu.'}};
 for(const k in L2)Object.assign(L[k],L2[k]);
-Object.assign(L.gl,{resetShort:'Reiniciar show',sure2:'Seguro?',resetHelp:'Reiniciar o show: volve ao principio e pon todos os reloxos a cero (toca dúas veces).',resetShow:'Reiniciar o show desde cero',lgTitle:'Entra para levar o directo',lgGo:'Entrar',lgPass:'Contrasinal',lgBad:'Usuario ou contrasinal incorrectos',lgAs:'Sesión iniciada como',lgOut:'Saír',cia:'Compañía',newCia:'Compañía nova',durMin:'Duración obxectivo mín.',durMax:'Duración obxectivo máx.',endWant:'Fin desexado',target:'obxectivo',linkStage:'Ligazón da pantalla (tablet)',linkRemote:'Ligazón do mando (móbil)',copy2:'Copiar',copied:'Copiada',unlockHint:'Nas ligazóns de directo non se ven as pestanas. Toca 3 veces o punto de conexión para recuperalas.',cfg:'Axustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Gárdase en cada dispositivo e compártese en directo',saveCloud:'Gardado en Supabase',fmtName:'Nome do formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show novo',newFmt:'Formato novo',copy:'copia',free:'sen límite',onTime:'en tempo',late:'tarde',early:'adiantados',before:'Antes de',closing:'Peche do show',nar:'Narrador',hNar:'O narrador presenta o xogo.',hNarEnd:'O narrador pecha o show.',narEd:'Narrador antes (0 = sen)'});
-Object.assign(L.es,{resetShort:'Reiniciar show',sure2:'¿Seguro?',resetHelp:'Reiniciar el show: vuelve al principio y pone todos los relojes a cero (toca dos veces).',resetShow:'Reiniciar el show desde cero',lgTitle:'Entra para llevar el directo',lgGo:'Entrar',lgPass:'Contraseña',lgBad:'Usuario o contraseña incorrectos',lgAs:'Sesión iniciada como',lgOut:'Salir',cia:'Compañía',newCia:'Compañía nueva',durMin:'Duración objetivo mín.',durMax:'Duración objetivo máx.',endWant:'Fin deseado',target:'objetivo',linkStage:'Enlace de la pantalla (tablet)',linkRemote:'Enlace del mando (móvil)',copy2:'Copiar',copied:'Copiado',unlockHint:'En los enlaces de directo no se ven las pestañas. Toca 3 veces el punto de conexión para recuperarlas.',cfg:'Ajustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Se guarda en cada dispositivo y se comparte en directo',saveCloud:'Guardado en Supabase',fmtName:'Nombre del formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show nuevo',newFmt:'Formato nuevo',copy:'copia',free:'sin límite',onTime:'en tiempo',late:'tarde',early:'adelantados',before:'Antes de',closing:'Cierre del show',nar:'Narrador',hNar:'El narrador presenta el juego.',hNarEnd:'El narrador cierra el show.',narEd:'Narrador antes (0 = sin)'});
-Object.assign(L.ca,{resetShort:'Reiniciar xou',sure2:'Segur?',resetHelp:'Reiniciar el xou: torna al principi i posa tots els rellotges a zero (toca dues vegades).',resetShow:'Reiniciar el xou des de zero',lgTitle:'Entra per portar el directe',lgGo:'Entrar',lgPass:'Contrasenya',lgBad:'Usuari o contrasenya incorrectes',lgAs:'Sessió iniciada com',lgOut:'Sortir',cia:'Companyia',newCia:'Companyia nova',durMin:'Durada objectiu mín.',durMax:'Durada objectiu màx.',endWant:'Fi desitjat',target:'objectiu',linkStage:'Enllaç de la pantalla (tauleta)',linkRemote:'Enllaç del comandament (mòbil)',copy2:'Copiar',copied:'Copiat',unlockHint:'Als enllaços de directe no es veuen les pestanyes. Toca 3 cops el punt de connexió per recuperar-les.',cfg:'Ajustos',estim:'estimat',active:'Xou actiu',room:'Sala',saveLocal:'Es desa a cada dispositiu i es comparteix en directe',saveCloud:'Desat a Supabase',fmtName:'Nom del format',narI:'Narració inicial',narD:'Cada narració',shows:'Xous',isActive:'Actiu',activate:'Activar',dup:'Duplicar',newShow:'Xou nou',newFmt:'Format nou',copy:'còpia',free:'sense límit',onTime:'a temps',late:'tard',early:'avançats',before:'Abans de',closing:'Tancament del xou',nar:'Narrador',hNar:'El narrador presenta el joc.',hNarEnd:'El narrador tanca el xou.',narEd:'Narrador abans (0 = sense)'});
-Object.assign(L.eu,{resetShort:'Berrabiarazi',sure2:'Ziur?',resetHelp:'Ikuskizuna berrabiarazi: hasierara itzuli eta erloju guztiak zerora (sakatu bi aldiz).',resetShow:'Ikuskizuna zerotik berrabiarazi',lgTitle:'Sartu zuzenekoa eramateko',lgGo:'Sartu',lgPass:'Pasahitza',lgBad:'Erabiltzaile edo pasahitz okerra',lgAs:'Saioa hasita:',lgOut:'Irten',cia:'Konpainia',newCia:'Konpainia berria',durMin:'Helburu iraupena min.',durMax:'Helburu iraupena max.',endWant:'Nahi den amaiera',target:'helburua',linkStage:'Pantailaren esteka (tableta)',linkRemote:'Agintearen esteka (mugikorra)',copy2:'Kopiatu',copied:'Kopiatuta',unlockHint:'Zuzeneko esteketan ez dira fitxak ikusten. Sakatu 3 aldiz konexio-puntua berreskuratzeko.',cfg:'Ezarpenak',estim:'gutxi gorabehera',active:'Ikuskizun aktiboa',room:'Gela',saveLocal:'Gailu bakoitzean gordetzen da eta zuzenean partekatzen da',saveCloud:'Supabasen gordeta',fmtName:'Formatuaren izena',narI:'Hasierako narrazioa',narD:'Narrazio bakoitza',shows:'Ikuskizunak',isActive:'Aktiboa',activate:'Aktibatu',dup:'Bikoiztu',newShow:'Ikuskizun berria',newFmt:'Formatu berria',copy:'kopia',free:'mugarik gabe',onTime:'garaiz',late:'berandu',early:'aurreratuta',before:'Aurretik:',closing:'Ikuskizunaren itxiera',nar:'Narratzailea',hNar:'Narratzaileak jokoa aurkezten du.',hNarEnd:'Narratzaileak ikuskizuna ixten du.',narEd:'Narratzailea aurretik (0 = gabe)'});
+Object.assign(L.gl,{minIn:'mínimo en',inRange:'na franxa',tmFixed:'Duración fixa',tmRange:'Estimada (mín–máx)',tmFree:'Libre (conta cara adiante)',warn:'Avisar se me paso',part:'Parte',addPart:'Engadir parte',addBlk:'Engadir bloque…',newBlock:'Bloque novo',narBlk:'Narración',toLib:'Gardar na biblioteca',saved:'Gardado',lib:'Biblioteca de bloques',libHelp:'Os bloques gardados aparecen en Escaleta → Engadir bloque.',estOpt:'estimación (opcional)',msgPh:'Mensaxe para o escenario',send:'Enviar',quick:'Ide rematando|Quedan 2 min|Máis ritmo|Moi ben!|Mirade o tempo',lab:'Etiqueta',resetShort:'Reiniciar show',sure2:'Seguro?',resetHelp:'Reiniciar o show: volve ao principio e pon todos os reloxos a cero (toca dúas veces).',resetShow:'Reiniciar o show desde cero',lgTitle:'Entra para levar o directo',lgGo:'Entrar',lgPass:'Contrasinal',lgBad:'Usuario ou contrasinal incorrectos',lgAs:'Sesión iniciada como',lgOut:'Saír',cia:'Compañía',newCia:'Compañía nova',durMin:'Duración obxectivo mín.',durMax:'Duración obxectivo máx.',endWant:'Fin desexado',target:'obxectivo',linkStage:'Ligazón da pantalla (tablet)',linkRemote:'Ligazón do mando (móbil)',copy2:'Copiar',copied:'Copiada',unlockHint:'Nas ligazóns de directo non se ven as pestanas. Toca 3 veces o punto de conexión para recuperalas.',cfg:'Axustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Gárdase en cada dispositivo e compártese en directo',saveCloud:'Gardado en Supabase',fmtName:'Nome do formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show novo',newFmt:'Formato novo',copy:'copia',free:'sen límite',onTime:'en tempo',late:'tarde',early:'adiantados',before:'Antes de',closing:'Peche do show',nar:'Narrador',hNar:'O narrador presenta o xogo.',hNarEnd:'O narrador pecha o show.',narEd:'Narrador antes (0 = sen)'});
+Object.assign(L.es,{minIn:'mínimo en',inRange:'en la franja',tmFixed:'Duración fija',tmRange:'Estimada (mín–máx)',tmFree:'Libre (cuenta hacia adelante)',warn:'Avisar si me paso',part:'Parte',addPart:'Añadir parte',addBlk:'Añadir bloque…',newBlock:'Bloque nuevo',narBlk:'Narración',toLib:'Guardar en la biblioteca',saved:'Guardado',lib:'Biblioteca de bloques',libHelp:'Los bloques guardados aparecen en Escaleta → Añadir bloque.',estOpt:'estimación (opcional)',msgPh:'Mensaje para el escenario',send:'Enviar',quick:'Id terminando|Quedan 2 min|Más ritmo|¡Muy bien!|Mirad el tiempo',lab:'Etiqueta',resetShort:'Reiniciar show',sure2:'¿Seguro?',resetHelp:'Reiniciar el show: vuelve al principio y pone todos los relojes a cero (toca dos veces).',resetShow:'Reiniciar el show desde cero',lgTitle:'Entra para llevar el directo',lgGo:'Entrar',lgPass:'Contraseña',lgBad:'Usuario o contraseña incorrectos',lgAs:'Sesión iniciada como',lgOut:'Salir',cia:'Compañía',newCia:'Compañía nueva',durMin:'Duración objetivo mín.',durMax:'Duración objetivo máx.',endWant:'Fin deseado',target:'objetivo',linkStage:'Enlace de la pantalla (tablet)',linkRemote:'Enlace del mando (móvil)',copy2:'Copiar',copied:'Copiado',unlockHint:'En los enlaces de directo no se ven las pestañas. Toca 3 veces el punto de conexión para recuperarlas.',cfg:'Ajustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Se guarda en cada dispositivo y se comparte en directo',saveCloud:'Guardado en Supabase',fmtName:'Nombre del formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show nuevo',newFmt:'Formato nuevo',copy:'copia',free:'sin límite',onTime:'en tiempo',late:'tarde',early:'adelantados',before:'Antes de',closing:'Cierre del show',nar:'Narrador',hNar:'El narrador presenta el juego.',hNarEnd:'El narrador cierra el show.',narEd:'Narrador antes (0 = sin)'});
+Object.assign(L.ca,{minIn:'mínim en',inRange:'dins la franja',tmFixed:'Durada fixa',tmRange:'Estimada (mín–màx)',tmFree:'Lliure (compta endavant)',warn:'Avisar si em passo',part:'Part',addPart:'Afegir part',addBlk:'Afegir bloc…',newBlock:'Bloc nou',narBlk:'Narració',toLib:'Desar a la biblioteca',saved:'Desat',lib:'Biblioteca de blocs',libHelp:'Els blocs desats apareixen a Escaleta → Afegir bloc.',estOpt:'estimació (opcional)',msgPh:'Missatge per a l\'escenari',send:'Enviar',quick:'Aneu acabant|Queden 2 min|Més ritme|Molt bé!|Mireu el temps',lab:'Etiqueta',resetShort:'Reiniciar xou',sure2:'Segur?',resetHelp:'Reiniciar el xou: torna al principi i posa tots els rellotges a zero (toca dues vegades).',resetShow:'Reiniciar el xou des de zero',lgTitle:'Entra per portar el directe',lgGo:'Entrar',lgPass:'Contrasenya',lgBad:'Usuari o contrasenya incorrectes',lgAs:'Sessió iniciada com',lgOut:'Sortir',cia:'Companyia',newCia:'Companyia nova',durMin:'Durada objectiu mín.',durMax:'Durada objectiu màx.',endWant:'Fi desitjat',target:'objectiu',linkStage:'Enllaç de la pantalla (tauleta)',linkRemote:'Enllaç del comandament (mòbil)',copy2:'Copiar',copied:'Copiat',unlockHint:'Als enllaços de directe no es veuen les pestanyes. Toca 3 cops el punt de connexió per recuperar-les.',cfg:'Ajustos',estim:'estimat',active:'Xou actiu',room:'Sala',saveLocal:'Es desa a cada dispositiu i es comparteix en directe',saveCloud:'Desat a Supabase',fmtName:'Nom del format',narI:'Narració inicial',narD:'Cada narració',shows:'Xous',isActive:'Actiu',activate:'Activar',dup:'Duplicar',newShow:'Xou nou',newFmt:'Format nou',copy:'còpia',free:'sense límit',onTime:'a temps',late:'tard',early:'avançats',before:'Abans de',closing:'Tancament del xou',nar:'Narrador',hNar:'El narrador presenta el joc.',hNarEnd:'El narrador tanca el xou.',narEd:'Narrador abans (0 = sense)'});
+Object.assign(L.eu,{minIn:'gutxienez',inRange:'tartean',tmFixed:'Iraupen finkoa',tmRange:'Gutxi gorabeherakoa (min–max)',tmFree:'Librea (aurrera kontatzen du)',warn:'Abisatu pasatzen banaiz',part:'Zatia',addPart:'Zatia gehitu',addBlk:'Blokea gehitu…',newBlock:'Bloke berria',narBlk:'Narrazioa',toLib:'Liburutegian gorde',saved:'Gordeta',lib:'Blokeen liburutegia',libHelp:'Gordetako blokeak Gidoia → Blokea gehitu atalean agertzen dira.',estOpt:'estimazioa (aukerakoa)',msgPh:'Mezua eszenatokirako',send:'Bidali',quick:'Amaitzen joan|2 min falta|Erritmo gehiago|Oso ondo!|Begiratu denbora',lab:'Etiketa',resetShort:'Berrabiarazi',sure2:'Ziur?',resetHelp:'Ikuskizuna berrabiarazi: hasierara itzuli eta erloju guztiak zerora (sakatu bi aldiz).',resetShow:'Ikuskizuna zerotik berrabiarazi',lgTitle:'Sartu zuzenekoa eramateko',lgGo:'Sartu',lgPass:'Pasahitza',lgBad:'Erabiltzaile edo pasahitz okerra',lgAs:'Saioa hasita:',lgOut:'Irten',cia:'Konpainia',newCia:'Konpainia berria',durMin:'Helburu iraupena min.',durMax:'Helburu iraupena max.',endWant:'Nahi den amaiera',target:'helburua',linkStage:'Pantailaren esteka (tableta)',linkRemote:'Agintearen esteka (mugikorra)',copy2:'Kopiatu',copied:'Kopiatuta',unlockHint:'Zuzeneko esteketan ez dira fitxak ikusten. Sakatu 3 aldiz konexio-puntua berreskuratzeko.',cfg:'Ezarpenak',estim:'gutxi gorabehera',active:'Ikuskizun aktiboa',room:'Gela',saveLocal:'Gailu bakoitzean gordetzen da eta zuzenean partekatzen da',saveCloud:'Supabasen gordeta',fmtName:'Formatuaren izena',narI:'Hasierako narrazioa',narD:'Narrazio bakoitza',shows:'Ikuskizunak',isActive:'Aktiboa',activate:'Aktibatu',dup:'Bikoiztu',newShow:'Ikuskizun berria',newFmt:'Formatu berria',copy:'kopia',free:'mugarik gabe',onTime:'garaiz',late:'berandu',early:'aurreratuta',before:'Aurretik:',closing:'Ikuskizunaren itxiera',nar:'Narratzailea',hNar:'Narratzaileak jokoa aurkezten du.',hNarEnd:'Narratzaileak ikuskizuna ixten du.',narEd:'Narratzailea aurretik (0 = gabe)'});
 const FL={
 gl:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M0 0h5l25 16.7V20h-5L0 3.3z" fill="#0099d6"/></svg>',
 ca:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fcdd09"/><g fill="#da121a"><rect y="2.2" width="30" height="2.2"/><rect y="6.7" width="30" height="2.2"/><rect y="11.1" width="30" height="2.2"/><rect y="15.6" width="30" height="2.2"/></g></svg>',
@@ -268,7 +291,7 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 let lang=ls.get('esc_lang')||'gl', mode=ls.get('esc_mode')||'remote';
 const MQ=(new URLSearchParams(location.search).get('modo')||'').toLowerCase();let LOCK=MQ==='pantalla'?'stage':MQ==='mando'?'remote':'';if(LOCK)mode=LOCK;
 let LIB=ls.get('esc_lib');if(!LIB||!LIB.shows){const o=ls.get('esc_plan');LIB=DEF_LIB(o&&o.secs?o:null)}
-function normLib(){if(!LIB.companies||!LIB.companies.length){LIB.companies=[{id:'oc',name:'Outra Cousa'}]}LIB.formats.forEach(f=>{if(!f.cid||!LIB.companies.some(c=>c.id===f.cid))f.cid=LIB.companies[0].id;if(!f.durMin)f.durMin=4500;if(!f.durMax)f.durMax=5400})}
+function normLib(){if(!LIB.blocks)LIB.blocks=DEF_BLOCKS();if(!LIB.companies||!LIB.companies.length){LIB.companies=[{id:'oc',name:'Outra Cousa'}]}LIB.formats.forEach(f=>{if(!f.cid||!LIB.companies.some(c=>c.id===f.cid))f.cid=LIB.companies[0].id;if(!f.durMin)f.durMin=4500;if(!f.durMax)f.durMax=5400})}
 normLib();
 const activeShow=()=>LIB.shows.find(x=>x.id===LIB.active)||LIB.shows[0];
 function activePlan(){let s=activeShow();if(!s){s={id:'s'+Date.now(),fid:(LIB.formats[0]||{}).id,name:'Show',date:'',plan:DEF_PLAN()};LIB.shows.push(s)}LIB.active=s.id;return s.plan}
@@ -281,12 +304,13 @@ const cardN=c=>{c=String(c||'').trim().toLowerCase();if(!c)return 99;const map={
 
 function steps(sec){
  if(!sec)return[];
- if(sec.nar===true){const i=P.secs.indexOf(sec);const nx=P.secs.slice(i+1).find(x=>x.nar!==true);return [{n:nx?T('before')+' '+nx.title:T('closing'),d:sec.d||0,h:T(nx?'hNar':'hNarEnd'),ci:0}]}
+ if(sec.nar===true){const i=P.secs.indexOf(sec);const nx=P.secs.slice(i+1).find(x=>x.nar!==true);return [{n:nx?T('before')+' '+nx.title:T('closing'),d:sec.d||0,h:T(nx?'hNar':'hNarEnd'),ci:0,tm:'fixed',warn:false}]}
  return baseSteps(sec).map((x,i)=>({...x,ci:i}));
 }
-function norm(){if(!P.v||P.v<3){const g=P.secs.filter(x=>x.id!=='peche'&&x.nar!==true);g.forEach(x=>{delete x.nar});P.secs=weave(g);P.v=3}if(P.v===3){P.secs.forEach(x=>{if(x.nar===true)x.d=0});P.v=4}if(P.v<5){const f=fmtOf();let fi=true;P.secs.forEach(x=>{if(x.nar===true){x.d=fi?f.narI:f.narD;fi=false}});P.v=5}if(P.v<6){if(!P.end)P.end='22:00';if(P.start==='20:30')P.start='20:40';P.v=6}if(P.v<7){P.secs.forEach(x=>{if(x.id==='peixes'&&x.title==='Os peixes no río')x.title='Panxoliña: Los peces en el río'});P.v=7}}
+function norm(){if(!P.v||P.v<3){const g=P.secs.filter(x=>x.id!=='peche'&&x.nar!==true);g.forEach(x=>{delete x.nar});P.secs=weave(g);P.v=3}if(P.v===3){P.secs.forEach(x=>{if(x.nar===true)x.d=0});P.v=4}if(P.v<5){const f=fmtOf();let fi=true;P.secs.forEach(x=>{if(x.nar===true){x.d=fi?f.narI:f.narD;fi=false}});P.v=5}if(P.v<6){if(!P.end)P.end='22:00';if(P.start==='20:30')P.start='20:40';P.v=6}if(P.v<7){P.secs.forEach(x=>{if(x.id==='peixes'&&x.title==='Os peixes no río')x.title='Panxoliña: Los peces en el río'});P.v=7}if(P.v<8){P.secs.forEach(convSec);P.v=8}}
 const gIdx=si=>P.secs.slice(0,si).filter(x=>x.nar!==true).length;
 function baseSteps(sec){
+ if(sec.parts)return sec.parts.map(q=>{const tm=q.tm||'fixed',lo=+q.dmin||0,hi=+q.dmax||0;return {n:q.n,h:q.h,lab:q.lab,c:q.c,tm,warn:q.warn!==false,lo,hi,d:tm==='range'?Math.round((lo+hi)/2):(+q.d||0)}});
  if(sec.kind==='belen'){
   const c=P.cast.map((x,i)=>({...x,i})).sort((a,b)=>cardN(a.cd)-cardN(b.cd));
   const o=[{n:T('bPub'),d:sec.cfg.i,h:T('hBelen')},{n:T('bImpro'),d:sec.cfg.m??300,h:T('hBelen')}];
@@ -389,12 +413,13 @@ const GPAL=[['#ff4d8d','#b14dff'],['#22b8ff','#7c5cff'],['#3ddc97','#22b8ff'],['
 const NPAL=['#ffe8b8','#ff9f68'];
 const secCol=si=>{const x=P.secs[si];if(x&&x.nar===true){const f=fmtOf();return [f.c1,f.c2]}return x&&x.c?x.c:PAL[gIdx(si)%PAL.length]};
 const grp=(sec,x)=>x&&sec&&sec.id==='cap'?(x.ci<3?0:x.ci<6?1:x.ci<9?2:3):-1;
-function segs(st,sec){return st.length>1?st.map((x,i)=>{const g=grp(sec,x);const sty=g<0?'':` style="--c1:${GPAL[g][0]};--c2:${GPAL[g][1]}"`;return `<span${sty} class="${i<S.k?'done':i===S.k?'now':''}"><i></i><b>${x.ci+1}</b></span>`}).join(''):''}
+function segs(st,sec){return st.length>1?st.map((x,i)=>{const sty=x.c?` style="--c1:${esc(x.c[0])};--c2:${esc(x.c[1]||x.c[0])}"`:'';return `<span${sty} class="${i<S.k?'done':i===S.k?'now':''}"><i></i><b>${esc(x.lab||x.ci+1)}</b></span>`}).join(''):''}
 function renderLive(){
  const sec=P.secs[S.s]||{title:'—'},st=steps(sec),cur=st[S.k]||{n:'',h:''};
  const pc=secCol(S.s),R=document.documentElement.style;R.setProperty('--c1',pc[0]);R.setProperty('--c2',pc[1]);{const f=fmtOf();R.setProperty('--f1',f.c1);R.setProperty('--f2',f.c2)}
  document.body.classList.toggle('run',!!S.on);
  const note=(P.notes||{})[sec.id]||'';
+ const mg=S.msg&&S.msg.tx?S.msg:null;
  if(mode==='stage'){
   $('sTitle').textContent=sec.title;
   $('sStep').textContent=cur.n;
@@ -405,13 +430,8 @@ function renderLive(){
   $('sDots').innerHTML=segs(st,sec);
   $('sLine').innerHTML=P.secs.map((x,i)=>`<div style="flex:${x.nar===true?'0 0 14px':Math.max(1,secDur(x))+' 1 0'};${x.nar===true?'padding:0':''}" class="${i<S.s?'done':i===S.s?'now':''}"><i style="background:linear-gradient(90deg,${secCol(i).join(',')});width:${i<S.s?100:0}%"></i>${x.nar===true?'':`<span>${esc(x.title)}</span>`}</div>`).join('');
   let ex='';
-  if(sec.kind==='belen'){
-   const ord=st.map((x,i)=>({x,i})).filter(o=>o.x.who!=null);
-   ex=`<div class="lab">${esc(T('order'))}</div><ol>`+ord.map(o=>{const c=P.cast[o.x.who]||{};const cls=o.i<S.k?'dead':o.i===S.k?'now':'';return `<li class="${cls}"><span class="c">${esc(c.cd||'?')}</span><span>${esc(c.ch||'—')} · ${esc(c.n)}</span></li>`}).join('')+'</ol>';
-  }else if(sec.kind==='vil'){
-   ex=`<div class="lab">${esc(T('singers'))}</div><ol>`+P.cast.map((c,j)=>`<li><span class="c">${j+1}</span><span>${esc(c.n)}</span></li>`).join('')+'</ol>';
-  }
   $('sExtra').innerHTML=ex;
+  const sm=$('sMsg');sm.classList.toggle('hide',!mg);if(mg&&sm.dataset.t!=String(mg.t)){sm.dataset.t=mg.t;sm.textContent=mg.tx;sm.classList.remove('pop');void sm.offsetWidth;sm.classList.add('pop')}
  }else{
   $('rTitle').textContent=sec.title;
   $('rDots').innerHTML=segs(st,sec);
@@ -420,6 +440,8 @@ function renderLive(){
   $('rSecs').innerHTML=P.secs.map((x,i)=>`<button data-sec="${i}" class="${i===S.s?'now':''}${x.nar===true?' nar':''}">${x.nar===true?'N':(gIdx(i)+1)+'. '+esc(x.title)}</button>`).join('');
   const ta=$('rNote');if(document.activeElement!==ta)ta.value=note;
   ta.placeholder=noteLab(sec)+' — '+T('notePh');
+  $('rMsg').placeholder=T('msgPh');$('rMsgGo').textContent=T('send');$('rMsgClr').innerHTML=ic('x',18);$('rMsgClr').classList.toggle('on',!!mg);
+  if(!$('rQuick').dataset.l||$('rQuick').dataset.l!==lang){$('rQuick').dataset.l=lang;$('rQuick').innerHTML=T('quick').split('|').map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}
   $('rPlay').innerHTML=ic(S.on?'pause':'play')+'<small>'+esc(T(S.on?'pause':'play'))+'</small>';
   const nb=$('rSecs').querySelector('.now');if(nb)nb.scrollIntoView({block:'nearest',inline:'center'});
  }
@@ -429,7 +451,11 @@ function segFill(box,f){const n=box.querySelector('span.now i');if(n)n.style.wid
 function tick(){
  if(mode==='edit')return;
  const sec=P.secs[S.s],st=steps(sec),cur=st[S.k]||{d:0};
- const isN=!!(sec&&sec.nar===true),e=el(),d=+cur.d||0,f=d?(isN?Math.min(1,e/d):e/d):0,over=d&&e>d&&!isN;
+ const isN=!!(sec&&sec.nar===true),e=el(),d=+cur.d||0,tm=cur.tm||'fixed',wn=cur.warn!==false&&!isN;
+ const tg=tm==='range'?(cur.hi||d):tm==='free'?0:d, f=tg?(wn?e/tg:Math.min(1,e/tg)):0, over=!!(wn&&tg&&e>tg);
+ const tgTxt=tm==='range'?fmt(cur.lo)+'–'+fmt(cur.hi):tm==='free'?'':(d?fmt(d):'');
+ const loPct=tm==='range'&&cur.hi?cur.lo/cur.hi*100:-1;
+ const leftTxt=!tg?'':tm==='range'?(e<cur.lo?T('minIn')+' '+fmt(cur.lo-e):e<=cur.hi?T('inRange')+' · '+T('left')+' '+fmt(cur.hi-e):'+'+fmt(e-cur.hi)+(wn?' · '+T('over'):'')):(e<=d?T('left')+' '+fmt(d-e):'+'+fmt(e-d)+(wn?' · '+T('over'):''));
  const se=sel(),sd=secDur(sec);
  const total=P.secs.reduce((a,b)=>a+secDur(b),0);
  const showE=S.sh?(now()-S.sh)/1000:0;
@@ -444,12 +470,12 @@ function tick(){
  const endT=S.sh?new Date(now()+rem*1000):new Date(Math.max(now(),hm(P.start).getTime())+total*1000);const hhmm=endT.getHours()+':'+String(endT.getMinutes()).padStart(2,'0');
  const late=P.end&&endT>hm(P.end).getTime()+60000, tgt=P.end?' · '+T('target')+' '+P.end:'';
  if(mode==='stage'){
-  const c=$('sClock'),ch=esc(fmt(e))+(d?' <small>/ '+esc(fmt(d))+'</small>':'');if(c.dataset.h!==ch){c.dataset.h=ch;c.innerHTML=ch}c.classList.toggle('over',!!over);
+  const c=$('sClock'),ch=esc(fmt(e))+(tgTxt?' <small>/ '+esc(tgTxt)+'</small>':'');if(c.dataset.h!==ch){c.dataset.h=ch;c.innerHTML=ch}c.classList.toggle('over',!!over);
   bar($('sBar'),f);segFill($('sDots'),f);
-  $('sBar').parentElement.style.visibility=d?'':'hidden';
+  $('sBar').parentElement.style.visibility=tg?'':'hidden';{const l=$('sLo');l.style.display=loPct<0?'none':'';l.style.left=loPct+'%'}
   const ln=$('sLine').querySelector('.now i');if(ln)ln.style.width=Math.min(100,sd?se/sd*100:0)+'%';
   const lf=$('sLeft');lf.classList.toggle('over',!!over);
-  lf.textContent=d?(over?'+'+fmt(e-d)+' · '+T('over'):T('left')+' '+fmt(d-e)):'';
+  lf.textContent=leftTxt;
   $('sShow').textContent=P.title;
   $('sSec').innerHTML=esc(T('game'))+' <em>'+fmt(se)+'</em> / '+fmt(sd);
   const gf=$('gFill');gf.style.width=gw+'%';gf.style.setProperty('--gw',(gw?100/gw*100:100)+'%');$('gPlan').style.left=pw+'%';{const z=$('gZone');z.style.left=zl+'%';z.style.width=zw+'%'}
@@ -458,10 +484,10 @@ function tick(){
   $('sTot').innerHTML=esc(T('show'))+' <em>'+fmt(showE)+'</em> / '+fmt(total);
   $('sEnd').innerHTML=esc(T('endAt'))+' <em>'+hhmm+'</em>';
  }else{
-  const c=$('rClock');c.textContent=(over?'+'+fmt(e-d):fmt(e));c.classList.toggle('over',!!over);
+  const c=$('rClock');c.textContent=(over?'+'+fmt(e-tg):fmt(e));c.classList.toggle('over',!!over);
   bar($('rBar'),f);segFill($('rDots'),f);
-  $('rBar').parentElement.style.visibility=d?'':'hidden';
-  $('rSec').textContent=T('game')+' '+fmt(se)+'/'+fmt(sd)+(d?' · '+(over?'+':'−')+fmt(Math.abs(d-e)):'');
+  $('rBar').parentElement.style.visibility=tg?'':'hidden';{const l=$('rLo');l.style.display=loPct<0?'none':'';l.style.left=loPct+'%'}
+  $('rSec').textContent=T('game')+' '+fmt(se)+'/'+fmt(sd)+(leftTxt?' · '+leftTxt:'');
   const rf=$('rgFill');rf.style.width=gw+'%';rf.style.setProperty('--gw',(gw?100/gw*100:100)+'%');$('rgPlan').style.left=pw+'%';{const z=$('rgZone');z.style.left=zl+'%';z.style.width=zw+'%'}
   const rs=$('rShow');rs.textContent=T('show')+' '+fmt(showE)+'/'+fmt(total)+(dTxt?' · '+dTxt:'')+' · '+T('endAt').split(' ')[0]+' '+hhmm+(P.end?'/'+P.end:'');rs.className=late?'late':'';
  }
@@ -472,38 +498,45 @@ function tick(){
 function renderEdit(){
  const total=P.secs.reduce((a,b)=>a+secDur(b),0);
  let h=`<div class="card"><div class="row"><label style="flex:3 1 200px">${esc(T('title'))}<input data-p="title" value="${esc(P.title)}"></label><label style="flex:1 1 90px">${esc(T('start'))}<input data-p="start" type="time" value="${esc(P.start)}"></label><label style="flex:1 1 90px">${esc(T('endWant'))}<input data-p="end" type="time" value="${esc(P.end||'')}"></label></div><div class="tot num">${esc(fmtOf().name)} · ${esc(activeShow().name)} — ${esc(T('total'))}: <b>${fmt(total)}</b></div></div>`;
- h+=`<div class="card"><h3>${esc(T('cast'))}</h3>`+P.cast.map((c,i)=>`<div class="row"><input data-p="cast.${i}.n" value="${esc(c.n)}" placeholder="${esc(T('name'))}"><input data-p="cast.${i}.ch" value="${esc(c.ch)}" placeholder="${esc(T('ch'))}"><input class="s" data-p="cast.${i}.cd" value="${esc(c.cd)}" placeholder="${esc(T('cd'))}"><button class="x" data-e="delCast" data-i="${i}" aria-label="x">${ic('x',20)}</button></div>`).join('')+`<div class="tools"><button data-e="addCast">+ ${esc(T('add'))}</button></div></div>`;
+ const mv=i=>`<button class="x" data-e="up" data-i="${i}" aria-label="up">${ic('up',20)}</button><button class="x" data-e="down" data-i="${i}" aria-label="down">${ic('down',20)}</button><button class="x" data-e="delSec" data-i="${i}" aria-label="x">${ic('x',20)}</button>`;
  P.secs.forEach((s,i)=>{
-  if(s.nar===true){h+=`<div class="card nar"><div class="row"><span class="ar" style="flex:0 0 auto;color:#ffb86b;font-weight:900">${esc(T('nar'))}</span><input class="num s" data-p="secs.${i}.d" data-ty="dur" value="${fmt(s.d||0)}" aria-label="${esc(T('dur'))}"><span class="tot" style="flex:0 0 auto">${esc(T('estim'))}</span><button class="x" data-e="up" data-i="${i}">${ic('up',20)}</button><button class="x" data-e="down" data-i="${i}">${ic('down',20)}</button><button class="x" data-e="delSec" data-i="${i}">${ic('x',20)}</button></div></div>`;return}
-  h+=`<div class="card"><div class="row"><span class="ar" style="flex:0 0 28px;color:var(--gold);font-weight:900">${gIdx(i)+1}</span><input data-p="secs.${i}.title" value="${esc(s.title)}" aria-label="${esc(T('secTitle'))}"><button class="x" data-e="up" data-i="${i}">${ic('up',20)}</button><button class="x" data-e="down" data-i="${i}">${ic('down',20)}</button><button class="x" data-e="delSec" data-i="${i}">${ic('x',20)}</button></div><div class="row"><input type="color" data-p="secs.${i}.c.0" data-ty="col" value="${(s.c||secCol(i))[0]}" aria-label="c1"><input type="color" data-p="secs.${i}.c.1" data-ty="col" value="${(s.c||secCol(i))[1]}" aria-label="c2"><div class="tot num">${fmt(secDur(s))}</div></div>`;
-  if(s.kind==='gen'){
-   h+=s.steps.map((x,j)=>`<div class="stp"><input data-p="secs.${i}.steps.${j}.n" value="${esc(x.n)}" placeholder="${esc(T('stepName'))}"><input class="num" data-p="secs.${i}.steps.${j}.d" data-ty="dur" value="${fmt(x.d)}" placeholder="${esc(T('dur'))}"><input class="h" data-p="secs.${i}.steps.${j}.h" value="${esc(x.h)}" placeholder="${esc(T('hint'))}"><button data-e="delStep" data-i="${i}" data-j="${j}">${ic('x',20)}</button></div>`).join('');
-   h+=`<div class="tools"><button data-e="addStep" data-i="${i}">+ ${esc(T('addStep'))}</button></div>`;
-  }else{
-   const f=s.kind==='belen'?[['i','bPub',120],['m','dImpro',300],['e','dEach',90],['f','bConf',120]]:[['i','vPact',150],['s','vSong',240]];
-   h+=`<div class="row">`+f.map(([k,l,d])=>`<label>${esc(T(l))}<input class="num" data-p="secs.${i}.cfg.${k}" data-ty="dur" value="${fmt(s.cfg[k]??d)}"></label>`).join('')+`</div>`;
-  }
-  h+='</div>';
+  if(s.nar===true){h+=`<div class="card nar"><div class="row"><span class="ar" style="flex:0 0 auto;color:var(--f2,#ffb86b);font-weight:900">${esc(T('narBlk'))}</span><input class="num s" data-p="secs.${i}.d" data-ty="dur" value="${fmt(s.d||0)}" aria-label="${esc(T('dur'))}"><span class="tot" style="flex:0 0 auto">${esc(T('estim'))}</span>${mv(i)}</div></div>`;return}
+  const sc=s.c||secCol(i);
+  h+=`<div class="card" style="border-left:6px solid ${esc(sc[0])}"><div class="row"><span class="ar" style="flex:0 0 28px;color:${esc(sc[0])};font-weight:900">${gIdx(i)+1}</span><input data-p="secs.${i}.title" value="${esc(s.title)}" aria-label="${esc(T('secTitle'))}" style="font-weight:800">${mv(i)}</div>
+  <div class="row"><input type="color" data-p="secs.${i}.c.0" data-ty="col" value="${esc(sc[0])}" aria-label="c1"><input type="color" data-p="secs.${i}.c.1" data-ty="col" value="${esc(sc[1])}" aria-label="c2"><div class="tot num">${fmt(secDur(s))}</div><button data-e="toLib" data-i="${i}" style="flex:0 0 auto;background:var(--bg);border:1px solid var(--line)">${esc(T('toLib'))}</button></div>`;
+  (s.parts||[]).forEach((q,j)=>{const pp=`secs.${i}.parts.${j}`,tm=q.tm||'fixed';
+   h+=`<div class="pt"><input class="lab" data-p="${pp}.lab" value="${esc(q.lab||'')}" maxlength="4" aria-label="${esc(T('lab'))}"><input data-p="${pp}.n" value="${esc(q.n||'')}" placeholder="${esc(T('part'))}"><input type="color" data-p="${pp}.c" data-ty="pcol" value="${esc((q.c||sc)[0])}" aria-label="color"><button data-e="delPart" data-i="${i}" data-j="${j}" aria-label="x">${ic('x',20)}</button>
+   <div class="tmr"><select data-p="${pp}.tm" data-ty="tm"><option value="fixed"${tm==='fixed'?' selected':''}>${esc(T('tmFixed'))}</option><option value="range"${tm==='range'?' selected':''}>${esc(T('tmRange'))}</option><option value="free"${tm==='free'?' selected':''}>${esc(T('tmFree'))}</option></select>`+
+   (tm==='range'?`<input class="num" data-p="${pp}.dmin" data-ty="dur" value="${fmt(q.dmin||0)}" aria-label="min"><span>–</span><input class="num" data-p="${pp}.dmax" data-ty="dur" value="${fmt(q.dmax||0)}" aria-label="max">`:`<input class="num" data-p="${pp}.d" data-ty="dur" value="${fmt(q.d||0)}" aria-label="${esc(T('dur'))}"${tm==='free'?` title="${esc(T('estOpt'))}"`:''}>`)+
+   (tm==='free'?`<span class="tot">${esc(T('estOpt'))}</span>`:`<label class="ck"><input type="checkbox" data-p="${pp}.warn" data-ty="bool"${q.warn!==false?' checked':''}>${esc(T('warn'))}</label>`)+
+   `</div><input class="h" data-p="${pp}.h" value="${esc(q.h||'')}" placeholder="${esc(T('hint'))}"></div>`});
+  h+=`<div class="tools"><button data-e="addPart" data-i="${i}">+ ${esc(T('addPart'))}</button></div></div>`;
  });
- h+=`<div class="tools"><button data-e="addSec">+ ${esc(T('addSec'))}</button><button data-e="addNar">+ ${esc(T('nar'))}</button><button data-e="resetShow" class="confirm">${esc(T('resetShow'))}</button><button data-e="restore" class="confirm">${esc(T('restore'))}</button></div>`;
+ h+=`<div class="tools"><select id="addBlk" class="addb"><option value="">+ ${esc(T('addBlk'))}</option><option value="__nar">${esc(T('narBlk'))}</option><option value="__new">${esc(T('newBlock'))}</option>`+(LIB.blocks||[]).map((b,k)=>`<option value="${k}">${esc(b.title)}</option>`).join('')+`</select><button data-e="resetShow" class="confirm">${esc(T('resetShow'))}</button></div>`;
  $('edit').innerHTML=h;
 }
 function setPath(path,v){const k=path.split('.');let o=P;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=v}
-$('edit').addEventListener('change',e=>{const t=e.target,p=t.dataset.p;if(!p)return;let v=t.value;if(t.dataset.ty==='col'){const k=p.split('.');const sc=P.secs[+k[1]];if(!sc.c)sc.c=[...secCol(+k[1])];sc.c[+k[3]]=v;commitP(false);renderEdit();return}if(t.dataset.ty==='dur')v=parseDur(v);if(t.dataset.ty==='bool')v=t.checked;setPath(p,v);commitP(false);renderEdit()});
+const getPath=path=>path.split('.').reduce((o,k)=>o&&o[k],P);
+$('edit').addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='addBlk'){const v=t.value;if(!v)return;if(v==='__nar')P.secs.push({id:'nar'+now(),nar:true,title:'Narrador',kind:'gen',d:fmtOf().narD});else if(v==='__new')P.secs.push({id:'s'+now(),title:T('newBlock'),kind:'blk',parts:[{lab:'1',n:T('part')+' 1',tm:'fixed',d:300,warn:true}]});else{const b=clone(LIB.blocks[+v]);b.id='s'+now();P.secs.push(b)}commitP();return}
+ const p=t.dataset.p;if(!p)return;let v=t.value;const ty=t.dataset.ty;
+ if(ty==='col'){const k=p.split('.');const sc=P.secs[+k[1]];if(!sc.c)sc.c=[...secCol(+k[1])];sc.c[+k[3]]=v;commitP(false);renderEdit();return}
+ if(ty==='pcol')v=[v,v];
+ if(ty==='dur')v=parseDur(v);
+ if(ty==='bool')v=t.checked;
+ if(ty==='tm'){const q=getPath(p.replace(/\.tm$/,''));if(v==='range'&&!q.dmax){const d=+q.d||300;q.dmin=Math.round(d*.8/30)*30;q.dmax=Math.round(d*1.2/30)*30}}
+ setPath(p,v);commitP(false);renderEdit()});
 let armed=null;
 $('edit').addEventListener('click',e=>{
  const b=e.target.closest('[data-e]');if(!b)return;const a=b.dataset.e,i=+b.dataset.i,j=+b.dataset.j;
- if(b.classList.contains('confirm')||a==='delSec'){if(armed!==b){armed=b;b.dataset.old=b.innerHTML;b.textContent=a==='delSec'?'?':T('sure');b.classList.add('warn');setTimeout(()=>{if(armed===b){armed=null;b.innerHTML=b.dataset.old;b.classList.remove('warn')}},3000);return}armed=null}
- if(a==='addCast')P.cast.push({n:'Impro '+(P.cast.length+1),ch:'',cd:''});
- if(a==='delCast')P.cast.splice(i,1);
- if(a==='addStep'){const s=P.secs[i].steps;const l=s[s.length-1];s.push({n:T('stepName')+' '+(s.length+1),d:l?l.d:60,h:''})}
- if(a==='delStep')P.secs[i].steps.splice(j,1);
+ if(b.classList.contains('confirm')||a==='delSec'||a==='delPart'){if(armed!==b){armed=b;b.dataset.old=b.innerHTML;b.textContent=b.classList.contains('confirm')?T('sure'):'?';b.classList.add('warn');setTimeout(()=>{if(armed===b){armed=null;b.innerHTML=b.dataset.old;b.classList.remove('warn')}},3000);return}armed=null}
+ if(a==='addPart'){const ps=P.secs[i].parts=P.secs[i].parts||[];const l=ps[ps.length-1];ps.push({lab:String(ps.length+1),n:T('part')+' '+(ps.length+1),tm:l?l.tm:'fixed',d:l?l.d:60,dmin:l&&l.dmin,dmax:l&&l.dmax,warn:true})}
+ if(a==='delPart')P.secs[i].parts.splice(j,1);
  if(a==='up'&&i>0)[P.secs[i-1],P.secs[i]]=[P.secs[i],P.secs[i-1]];
  if(a==='down'&&i<P.secs.length-1)[P.secs[i+1],P.secs[i]]=[P.secs[i],P.secs[i+1]];
  if(a==='delSec')P.secs.splice(i,1);
- if(a==='addNar')P.secs.push({id:'nar'+now(),nar:true,title:'Narrador',kind:'gen',d:fmtOf().narD});
- if(a==='addSec')P.secs.push({id:'s'+now(),title:T('game')+' '+(P.secs.length+1),kind:'gen',steps:[{n:T('game'),d:300,h:''}]});
- if(a==='restore'){const sh=activeShow();sh.plan=DEF_PLAN();P=sh.plan;S=DEF_LIVE();commitL()}
+ if(a==='toLib'){const c=clone(P.secs[i]);c.id='b'+now();LIB.blocks=LIB.blocks||[];const k=LIB.blocks.findIndex(x=>x.title===c.title);if(k>=0)LIB.blocks[k]=c;else LIB.blocks.push(c);b.textContent=T('saved')}
  if(a==='resetShow'){S=DEF_LIVE();commitL();return}
  commitP();
 });
@@ -513,7 +546,7 @@ function renderCfg(){
  const base=location.origin+location.pathname,sq=SALA!=='outracousa'?'&sala='+SALA:'';
  const links=location.protocol.startsWith('http')&&!(window.claude&&window.claude.use)?[['linkStage',base+'?modo=pantalla'+sq],['linkRemote',base+'?modo=mando'+sq]]:[];
  let h=`<div class="card" style="--fc:var(--f1)"><h3>${esc(T('active'))}</h3><select id="selShow">`+LIB.formats.map(f=>`<optgroup label="${esc(f.name)}">`+LIB.shows.filter(x=>x.fid===f.id).map(x=>`<option value="${esc(x.id)}" ${x.id===LIB.active?'selected':''}>${esc(x.name)}${x.date?' · '+esc(x.date):''}</option>`).join('')+'</optgroup>').join('')+`</select><div class="dim">${esc(T('room'))}: ${esc(SALA)} · ${esc(T(sb&&!noTable?'saveCloud':'saveLocal'))}</div>`+(sb?(TOK?`<div class="row"><span class="dim">${esc(T('lgAs'))} ${esc(SALA)}</span><button class="b" data-c="logout">${esc(T('lgOut'))}</button></div>`:''):'')+`<div class="row"><button class="b" data-c="resetShow">${ic('reset',18)}</button><span class="dim">${esc(T('resetHelp'))}</span></div>`+
-  links.map(([k,u])=>`<div class="row"><span class="dim" style="flex:1 1 100%">${esc(T(k))}</span><input readonly value="${esc(u)}"><button class="b" data-c="copy" data-u="${esc(u)}">${esc(T('copy2'))}</button></div>`).join('')+(links.length?`<div class="dim">${esc(T('unlockHint'))}</div>`:'')+`</div>`;
+  links.map(([k,u])=>`<div class="row"><span class="dim" style="flex:1 1 100%">${esc(T(k))}</span><input readonly value="${esc(u)}"><button class="b" data-c="copy" data-u="${esc(u)}">${esc(T('copy2'))}</button></div>`).join('')+`</div>`;
  LIB.companies.forEach((c,ci)=>{
   h+=`<div class="row" style="margin-top:6px"><input data-q="companies.${ci}.name" value="${esc(c.name)}" aria-label="${esc(T('cia'))}" style="font-weight:800;font-size:18px"><button class="x" data-c="delCia" data-i="${ci}" aria-label="x">${ic('x',20)}</button></div>`;
   LIB.formats.forEach((f,fi)=>{ if(f.cid!==c.id)return;
@@ -526,6 +559,7 @@ function renderCfg(){
   });
   h+=`<div class="tools"><button data-c="newFmt" data-i="${ci}">+ ${esc(T('newFmt'))}</button></div>`;
  });
+ h+=`<div class="card" style="--fc:#888"><h3>${esc(T('lib'))}</h3>`+(LIB.blocks||[]).map((x,k)=>`<div class="row"><span style="flex:1 1 auto;font-weight:700">${esc(x.title)}</span><span class="dim" style="flex:0 0 auto">${(x.parts||[]).length} · ${fmt(secDur(x))}</span><button class="x" data-c="delBlk" data-i="${k}" aria-label="x">${ic('x',20)}</button></div>`).join('')+`<div class="dim">${esc(T('libHelp'))}</div></div>`;
  h+=`<div class="tools" style="margin-top:8px"><button data-c="newCia">+ ${esc(T('newCia'))}</button></div>`;
  $('cfg').innerHTML=h;
 }
@@ -545,12 +579,13 @@ $('cfg').addEventListener('click',e=>{
  if(a==='logout'){logout();return}
  if(a==='resetShow'){if(armC!==b){armC=b;b.classList.add('warn');setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn')}},3000);return}armC=null;b.classList.remove('warn');S=DEF_LIVE();commitL();return}
  if(a==='copy'){try{navigator.clipboard.writeText(b.dataset.u).then(()=>{b.textContent=T('copied')}).catch(()=>{})}catch(e){}return}
- if(a==='delShow'||a==='delFmt'||a==='delCia'){if(armC!==b){armC=b;b.classList.add('warn');b.textContent='?';setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn');b.innerHTML=ic('x',20)}},3000);return}armC=null}
+ if(a==='delShow'||a==='delFmt'||a==='delCia'||a==='delBlk'){if(armC!==b){armC=b;b.classList.add('warn');b.textContent='?';setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn');b.innerHTML=ic('x',20)}},3000);return}armC=null}
  if(a==='act'){setActive(LIB.shows[i].id);return}
  if(a==='dup'){const o=LIB.shows[i],n=clone(o);n.id='s'+now();n.name=o.name+' ('+T('copy')+')';n.plan.notes={};LIB.shows.splice(i+1,0,n)}
  if(a==='delShow'){if(LIB.shows.length<2)return;const wasA=LIB.shows[i].id===LIB.active;LIB.shows.splice(i,1);if(wasA){setActive(LIB.shows[0].id);return}}
  if(a==='newShow'){const f=LIB.formats[i];const pl=DEF_PLAN();pl.title=f.name;pl.secs=[NAR('0',f.narI),NAR('fin',f.narD)];pl.notes={};LIB.shows.push({id:'s'+now(),fid:f.id,name:T('newShow'),date:'',plan:pl})}
  if(a==='newFmt')LIB.formats.push({id:'f'+now(),cid:LIB.companies[i].id,name:T('newFmt'),c1:'#22b8ff',c2:'#3ddc97',narI:300,narD:120,durMin:4500,durMax:5400});
+ if(a==='delBlk')LIB.blocks.splice(i,1);
  if(a==='newCia')LIB.companies.push({id:'c'+now(),name:T('newCia')});
  if(a==='delCia'){if(LIB.companies.length<2||LIB.formats.some(f=>f.cid===LIB.companies[i].id))return;LIB.companies.splice(i,1)}
  if(a==='delFmt'){if(LIB.formats.length<2)return;const f=LIB.formats[i];LIB.formats.splice(i,1);LIB.shows=LIB.shows.filter(x=>x.fid!==f.id);if(!LIB.shows.length){const pl=DEF_PLAN();LIB.shows.push({id:'s'+now(),fid:LIB.formats[0].id,name:T('newShow'),date:'',plan:pl})}if(!LIB.shows.some(x=>x.id===LIB.active)){setActive(LIB.shows[0].id);return}}
@@ -559,6 +594,11 @@ $('cfg').addEventListener('click',e=>{
 
 /* ---------- events ---------- */
 {let arm=false,tm=null;const b=$('rReset');b.addEventListener('click',()=>{if(!canCtl())return;if(!arm){arm=true;b.classList.add('warn');b.innerHTML=ic('reset',18)+esc(T('sure2'));tm=setTimeout(()=>{arm=false;b.classList.remove('warn');b.innerHTML=ic('reset',18)+esc(T('resetShort'))},3000);return}clearTimeout(tm);arm=false;b.classList.remove('warn');S=DEF_LIVE();commitL()})}
+function sendMsg(tx){if(!canCtl())return;tx=String(tx||'').trim();if(!tx)return;S.msg={tx,t:now()};commitL()}
+$('rMsgGo').addEventListener('click',()=>{sendMsg($('rMsg').value);$('rMsg').value=''});
+$('rMsg').addEventListener('keydown',e=>{if(e.key==='Enter'){sendMsg($('rMsg').value);$('rMsg').value=''}});
+$('rMsgClr').addEventListener('click',()=>{if(!canCtl())return;S.msg=null;commitL()});
+$('rQuick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)sendMsg(b.dataset.q)});
 $('lgGo').addEventListener('click',async()=>{$('lgErr').textContent='';const ok=await login($('lgU').value.trim(),$('lgP').value);if(!ok)$('lgErr').textContent=T('lgBad');else $('lgP').value=''});
 $('lgP').addEventListener('keydown',e=>{if(e.key==='Enter')$('lgGo').click()});
 {let n=0,tm=null;$('dot').addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,800);if(n>=3&&LOCK){LOCK='';render()}})}
