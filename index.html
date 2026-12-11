@@ -86,7 +86,14 @@ body.stage #top{opacity:.35}
 #sExtra li .c{flex:none;width:2.1em;height:1.5em;border-radius:7px;background:#fff;color:#000;display:grid;place-items:center;font-weight:900;font-size:.8em}
 #sExtra li.dead{opacity:.35;text-decoration:line-through}
 #sExtra li.now{background:linear-gradient(90deg,var(--c1),var(--c2));color:#000}
-#sLine{grid-column:1/-1;display:flex;gap:4px;height:clamp(26px,4vh,40px)}
+#sGlob{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+#sGlob .gt{display:flex;justify-content:space-between;gap:1em;font-size:clamp(13px,1.6vw,20px);font-weight:800;color:var(--dim)}
+#gD.late{color:var(--red)}#gD.early{color:var(--ok)}
+.gbar{position:relative;height:clamp(12px,2vh,20px);background:#151515;border-radius:99px;overflow:hidden}
+.gbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ffc23d,#ff7a3d,#ff4d8d,#b14dff,#22b8ff,#3ddc97);background-size:var(--gw,100%) 100%;border-radius:99px}
+.gbar b{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 8px #fff}
+#rGlob{height:10px}
+#sLine{display:flex;gap:4px;height:clamp(26px,4vh,40px)}
 #sLine div{position:relative;border-radius:8px;background:#111;overflow:hidden;display:flex;align-items:center;padding:0 8px;font-size:clamp(11px,1.2vw,15px);font-weight:800;color:#777;white-space:nowrap}
 #sLine div i{position:absolute;inset:0 auto 0 0;width:0;opacity:.9}
 #sLine div span{position:relative;overflow:hidden;text-overflow:ellipsis}
@@ -107,7 +114,7 @@ body.stage #top{opacity:.35}
     <div id="sNoteBox" class="card2"><div class="lab" id="sNoteLab"></div><div id="sNote"></div></div>
     <div id="sExtra"></div>
   </aside>
-  <div id="sLine"></div>
+  <div id="sGlob"><div class="gt num"><span id="gA"></span><span id="gD"></span><span id="gB"></span></div><div class="gbar"><i id="gFill"></i><b id="gPlan"></b></div><div id="sLine"></div></div>
 </section>
 
 <style>
@@ -142,6 +149,7 @@ body.stage #top{opacity:.35}
   <div id="rHead"><div><h2 id="rTitle"></h2><div id="rStep"></div></div><div id="rClock" class="num ar"></div></div>
   <div class="bar"><i id="rBar"></i></div>
   <div id="rDots" class="segs"></div>
+  <div class="gbar" id="rGlob"><i id="rgFill"></i><b id="rgPlan"></b></div>
   <div id="rSub" class="num"><span id="rSec"></span><span id="rShow"></span></div>
   <div id="rNext"></div>
   <div id="rSecs"></div>
@@ -192,10 +200,10 @@ const DEF_SECS=()=>[
  {id:'belen',title:'Asasinato no Belén',kind:'belen',cfg:{i:120,m:300,e:90,f:120}},
  {id:'peixes',title:'Os peixes no río',kind:'vil',cfg:{i:150,s:240}},
 ];
-const NAR=(i)=>({id:'nar'+i,nar:true,title:'Narrador',kind:'gen',d:60});
+const NAR=(i)=>({id:'nar'+i,nar:true,title:'Narrador',kind:'gen',d:0});
 const weave=g=>{const o=[];g.forEach((x,i)=>{o.push(NAR(i));o.push(x)});o.push(NAR('fin'));return o};
 const DEF_PLAN=()=>({t:0,title:'A verdadeira historia do Nadal',start:'20:30',
- cast:[1,2,3,4,5].map(i=>({n:'Impro '+i,ch:'',cd:''})),secs:weave(DEF_SECS()),notes:{},v:3});
+ cast:[1,2,3,4,5].map(i=>({n:'Impro '+i,ch:'',cd:''})),secs:weave(DEF_SECS()),notes:{},v:4});
 const DEF_LIVE=()=>({t:0,s:0,k:0,on:false,at:0,acc:0,sat:0,sacc:0,sh:0});
 
 const L={
@@ -209,10 +217,10 @@ es:{bPub:'Público: personajes, cartas y presentación',bImpro:'Impro',bConf:'El
 ca:{bPub:'Públic: personatges, cartes i presentació',bImpro:'Impro',bConf:'L\'assassí confessa i recapitula',vPact:'Assaig i pacte de la tornada amb el públic',vSong:'Cançó sencera',dImpro:'Impro',hBelen:'Cartes repartides: moren en ordre. Al final, l\'assassí confessa i recapitula la història.',hVil:'Una estrofa per persona. Acaba amb la tornada.'},
 eu:{bPub:'Publikoa: pertsonaiak, kartak eta aurkezpena',bImpro:'Inpro',bConf:'Hiltzaileak aitortu eta laburbiltzen du',vPact:'Leloaren entsegua publikoarekin',vSong:'Abesti osoa',dImpro:'Inpro',hBelen:'Kartak banatuta: ordenan hiltzen dira. Amaieran, hiltzaileak aitortu eta istorioa laburbiltzen du.',hVil:'Ahapaldi bat pertsona bakoitzeko. Leloarekin amaitu.'}};
 for(const k in L2)Object.assign(L[k],L2[k]);
-Object.assign(L.gl,{before:'Antes de',closing:'Peche do show',nar:'Narrador',hNar:'O narrador presenta o xogo.',hNarEnd:'O narrador pecha o show.',narEd:'Narrador antes (0 = sen)'});
-Object.assign(L.es,{before:'Antes de',closing:'Cierre del show',nar:'Narrador',hNar:'El narrador presenta el juego.',hNarEnd:'El narrador cierra el show.',narEd:'Narrador antes (0 = sin)'});
-Object.assign(L.ca,{before:'Abans de',closing:'Tancament del xou',nar:'Narrador',hNar:'El narrador presenta el joc.',hNarEnd:'El narrador tanca el xou.',narEd:'Narrador abans (0 = sense)'});
-Object.assign(L.eu,{before:'Aurretik:',closing:'Ikuskizunaren itxiera',nar:'Narratzailea',hNar:'Narratzaileak jokoa aurkezten du.',hNarEnd:'Narratzaileak ikuskizuna ixten du.',narEd:'Narratzailea aurretik (0 = gabe)'});
+Object.assign(L.gl,{free:'sen límite',onTime:'en tempo',late:'tarde',early:'adiantados',before:'Antes de',closing:'Peche do show',nar:'Narrador',hNar:'O narrador presenta o xogo.',hNarEnd:'O narrador pecha o show.',narEd:'Narrador antes (0 = sen)'});
+Object.assign(L.es,{free:'sin límite',onTime:'en tiempo',late:'tarde',early:'adelantados',before:'Antes de',closing:'Cierre del show',nar:'Narrador',hNar:'El narrador presenta el juego.',hNarEnd:'El narrador cierra el show.',narEd:'Narrador antes (0 = sin)'});
+Object.assign(L.ca,{free:'sense límit',onTime:'a temps',late:'tard',early:'avançats',before:'Abans de',closing:'Tancament del xou',nar:'Narrador',hNar:'El narrador presenta el joc.',hNarEnd:'El narrador tanca el xou.',narEd:'Narrador abans (0 = sense)'});
+Object.assign(L.eu,{free:'mugarik gabe',onTime:'garaiz',late:'berandu',early:'aurreratuta',before:'Aurretik:',closing:'Ikuskizunaren itxiera',nar:'Narratzailea',hNar:'Narratzaileak jokoa aurkezten du.',hNarEnd:'Narratzaileak ikuskizuna ixten du.',narEd:'Narratzailea aurretik (0 = gabe)'});
 const FL={
 gl:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M0 0h5l25 16.7V20h-5L0 3.3z" fill="#0099d6"/></svg>',
 ca:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fcdd09"/><g fill="#da121a"><rect y="2.2" width="30" height="2.2"/><rect y="6.7" width="30" height="2.2"/><rect y="11.1" width="30" height="2.2"/><rect y="15.6" width="30" height="2.2"/></g></svg>',
@@ -231,10 +239,10 @@ const cardN=c=>{c=String(c||'').trim().toLowerCase();if(!c)return 99;const map={
 
 function steps(sec){
  if(!sec)return[];
- if(sec.nar===true){const i=P.secs.indexOf(sec);const nx=P.secs.slice(i+1).find(x=>x.nar!==true);return [{n:nx?T('before')+' '+nx.title:T('closing'),d:sec.d??60,h:T(nx?'hNar':'hNarEnd'),ci:0}]}
+ if(sec.nar===true){const i=P.secs.indexOf(sec);const nx=P.secs.slice(i+1).find(x=>x.nar!==true);return [{n:nx?T('before')+' '+nx.title:T('closing'),d:sec.d||0,h:T(nx?'hNar':'hNarEnd'),ci:0}]}
  return baseSteps(sec).map((x,i)=>({...x,ci:i}));
 }
-function norm(){if(P.v!==3){const g=P.secs.filter(x=>x.id!=='peche'&&x.nar!==true);g.forEach(x=>{delete x.nar});P.secs=weave(g);P.v=3}}
+function norm(){if(P.v!==3){const g=P.secs.filter(x=>x.id!=='peche'&&x.nar!==true);g.forEach(x=>{delete x.nar});P.secs=weave(g);P.v=3}if(P.v===3){P.secs.forEach(x=>{if(x.nar===true)x.d=0});P.v=4}}
 const gIdx=si=>P.secs.slice(0,si).filter(x=>x.nar!==true).length;
 function baseSteps(sec){
  if(sec.kind==='belen'){
@@ -372,23 +380,34 @@ function tick(){
  const se=sel(),sd=secDur(sec);
  const total=P.secs.reduce((a,b)=>a+secDur(b),0);
  const showE=S.sh?(now()-S.sh)/1000:0;
+ let done=0;P.secs.slice(0,S.s).forEach(x=>done+=secDur(x));st.slice(0,S.k).forEach(x=>done+=+x.d||0);
+ const plan=done+Math.min(e,d||0), delta=(showE-e)-done+(d?Math.max(0,e-d):e);
+ const gw=total?Math.min(100,showE/total*100):0, pw=total?Math.min(100,plan/total*100):0;
+ const dTxt=!S.sh?'':Math.abs(delta)<15?T('onTime'):(delta>0?'+'+fmt(delta)+' '+T('late'):'−'+fmt(-delta)+' '+T('early'));
+ const dCls=!S.sh||Math.abs(delta)<15?'':delta>0?'late':'early';
  let rem=Math.max(0,d-e);st.slice(S.k+1).forEach(x=>rem+=+x.d||0);P.secs.slice(S.s+1).forEach(x=>rem+=secDur(x));
  const endT=new Date(now()+rem*1000);const hhmm=endT.getHours()+':'+String(endT.getMinutes()).padStart(2,'0');
  if(mode==='stage'){
   const c=$('sClock'),ch=esc(fmt(e))+(d?' <small>/ '+esc(fmt(d))+'</small>':'');if(c.dataset.h!==ch){c.dataset.h=ch;c.innerHTML=ch}c.classList.toggle('over',!!over);
   bar($('sBar'),f);segFill($('sDots'),f);
+  $('sBar').parentElement.style.visibility=d?'':'hidden';
   const ln=$('sLine').querySelector('.now i');if(ln)ln.style.width=Math.min(100,sd?se/sd*100:0)+'%';
   const lf=$('sLeft');lf.classList.toggle('over',!!over);
   lf.textContent=d?(over?'+'+fmt(e-d)+' · '+T('over'):T('left')+' '+fmt(d-e)):'';
   $('sShow').textContent=P.title;
   $('sSec').innerHTML=esc(T('game'))+' <em>'+fmt(se)+'</em> / '+fmt(sd);
+  const gf=$('gFill');gf.style.width=gw+'%';gf.style.setProperty('--gw',(gw?100/gw*100:100)+'%');$('gPlan').style.left=pw+'%';
+  $('gA').textContent=(S.sh?new Date(S.sh).toTimeString().slice(0,5):P.start)+' · '+T('show')+' '+fmt(showE)+' / '+fmt(total);
+  const gd=$('gD');gd.textContent=dTxt;gd.className=dCls;$('gB').textContent=T('endAt')+' '+hhmm;
   $('sTot').innerHTML=esc(T('show'))+' <em>'+fmt(showE)+'</em> / '+fmt(total);
   $('sEnd').innerHTML=esc(T('endAt'))+' <em>'+hhmm+'</em>';
  }else{
   const c=$('rClock');c.textContent=(over?'+'+fmt(e-d):fmt(e));c.classList.toggle('over',!!over);
   bar($('rBar'),f);segFill($('rDots'),f);
+  $('rBar').parentElement.style.visibility=d?'':'hidden';
   $('rSec').textContent=T('game')+' '+fmt(se)+'/'+fmt(sd)+(d?' · '+(over?'+':'−')+fmt(Math.abs(d-e)):'');
-  $('rShow').textContent=T('show')+' '+fmt(showE)+' · '+hhmm;
+  const rf=$('rgFill');rf.style.width=gw+'%';rf.style.setProperty('--gw',(gw?100/gw*100:100)+'%');$('rgPlan').style.left=pw+'%';
+  $('rShow').textContent=T('show')+' '+fmt(showE)+'/'+fmt(total)+(dTxt?' · '+dTxt:'')+' · '+hhmm;
  }
 }
 (function loop(){try{tick()}catch(e){}requestAnimationFrame(loop)})();
@@ -399,7 +418,7 @@ function renderEdit(){
  let h=`<div class="card"><div class="row"><label style="flex:3 1 200px">${esc(T('title'))}<input data-p="title" value="${esc(P.title)}"></label><label style="flex:1 1 100px">${esc(T('start'))}<input data-p="start" value="${esc(P.start)}"></label></div><div class="tot num">${esc(T('total'))}: <b>${fmt(total)}</b> · ${esc(T('sample'))}</div></div>`;
  h+=`<div class="card"><h3>${esc(T('cast'))}</h3>`+P.cast.map((c,i)=>`<div class="row"><input data-p="cast.${i}.n" value="${esc(c.n)}" placeholder="${esc(T('name'))}"><input data-p="cast.${i}.ch" value="${esc(c.ch)}" placeholder="${esc(T('ch'))}"><input class="s" data-p="cast.${i}.cd" value="${esc(c.cd)}" placeholder="${esc(T('cd'))}"><button class="x" data-e="delCast" data-i="${i}" aria-label="x">✕</button></div>`).join('')+`<div class="tools"><button data-e="addCast">+ ${esc(T('add'))}</button></div></div>`;
  P.secs.forEach((s,i)=>{
-  if(s.nar===true){h+=`<div class="card nar"><div class="row"><span class="ar" style="flex:0 0 auto;color:#ffb86b;font-weight:900">${esc(T('nar'))}</span><input class="num s" data-p="secs.${i}.d" data-ty="dur" value="${fmt(s.d??60)}"><button class="x" data-e="up" data-i="${i}">↑</button><button class="x" data-e="down" data-i="${i}">↓</button><button class="x" data-e="delSec" data-i="${i}">✕</button></div></div>`;return}
+  if(s.nar===true){h+=`<div class="card nar"><div class="row"><span class="ar" style="flex:0 0 auto;color:#ffb86b;font-weight:900">${esc(T('nar'))}</span><span style="color:var(--dim)">${esc(T('free'))}</span><button class="x" data-e="up" data-i="${i}">↑</button><button class="x" data-e="down" data-i="${i}">↓</button><button class="x" data-e="delSec" data-i="${i}">✕</button></div></div>`;return}
   h+=`<div class="card"><div class="row"><span class="ar" style="flex:0 0 28px;color:var(--gold);font-weight:900">${gIdx(i)+1}</span><input data-p="secs.${i}.title" value="${esc(s.title)}" aria-label="${esc(T('secTitle'))}"><button class="x" data-e="up" data-i="${i}">↑</button><button class="x" data-e="down" data-i="${i}">↓</button><button class="x" data-e="delSec" data-i="${i}">✕</button></div><div class="tot num">${fmt(secDur(s))}</div>`;
   if(s.kind==='gen'){
    h+=s.steps.map((x,j)=>`<div class="stp"><input data-p="secs.${i}.steps.${j}.n" value="${esc(x.n)}" placeholder="${esc(T('stepName'))}"><input class="num" data-p="secs.${i}.steps.${j}.d" data-ty="dur" value="${fmt(x.d)}" placeholder="${esc(T('dur'))}"><input class="h" data-p="secs.${i}.steps.${j}.h" value="${esc(x.h)}" placeholder="${esc(T('hint'))}"><button data-e="delStep" data-i="${i}" data-j="${j}">✕</button></div>`).join('');
