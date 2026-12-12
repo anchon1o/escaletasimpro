@@ -390,7 +390,7 @@ let sbFail=false;
 const canCtl=()=>!SBMODE||sbFail||!!TOK;
 const needLogin=()=>SBMODE&&!sbFail&&!TOK;
 function persist(id,doc,ms){if(!sb||noTable||!TOK)return;clearTimeout(upT[id]);upT[id]=setTimeout(async()=>{try{const r=await sb.rpc('esc_save',{p_token:TOK,p_id:id,p_data:clone(doc)});if(r.error)noTable=true;else if(r.data===false){TOK='';ls.set('esc_tok','');render()}}catch(e){}},ms)}
-async function login(u,pw,reg){if(!sb)return false;u=String(u||'').trim().toLowerCase();try{const r=await sb.rpc(reg?'esc_register':'esc_login',{p_user:u,p_pass:pw});if(r.data){ls.set('esc_tok',r.data);ls.set('esc_userName',u);if(u!==SALA){location.reload();return true}TOK=r.data;mode='home';write('p');write('l');render();return true}}catch(e){}return false}
+async function login(u,pw,reg){if(!sb)return false;u=String(u||'').trim().toLowerCase();try{const r=await sb.rpc(reg?'esc_register':'esc_login',{p_user:u,p_pass:pw});if(r.data){ls.set('esc_tok',r.data);ls.set('esc_userName',u);ls.set('esc_mode','home');location.reload();return true}}catch(e){}return false}
 async function logout(){try{if(sb&&TOK)await sb.rpc('esc_logout',{p_token:TOK})}catch(e){}TOK='';ls.set('esc_tok','');mode='home';render()}
 async function write(which){
  const doc=which==='p'?LIB:S;
@@ -410,10 +410,11 @@ function loadJS(src){return new Promise((ok,ko)=>{const s=document.createElement
 async function startSupabase(){
  try{await loadJS('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js')}catch(e){setDot(false);sbFail=true;render();return}
  sb=window.supabase.createClient(SB_URL,SB_KEY);
- if(TOK){try{const r=await sb.rpc('esc_check',{p_token:TOK});if(!r.error&&!r.data){TOK='';ls.set('esc_tok','')}}catch(e){}}
+ let CHAN='';
+ if(TOK){try{const r=await sb.rpc('esc_load',{p_token:TOK});if(r.error){noTable=true}else if(!r.data){TOK='';ls.set('esc_tok','')}else{CHAN=r.data.chan||'';if(r.data.lib)adoptLib(r.data.lib);if(r.data.live)adoptL(r.data.live)}}catch(e){}}
  render();
- try{const r=await sb.from('esc_docs').select('id,data').in('id',['lib:'+SALA,'live:'+SALA]);if(r.error)noTable=true;else for(const row of r.data||[]){if(row.id.startsWith('lib:'))adoptLib(row.data);else adoptL(row.data)}}catch(e){noTable=true}
- const c=sb.channel('escaleta-'+SALA,{config:{broadcast:{self:false},presence:{key:Math.random().toString(36).slice(2)}}});
+ if(!TOK||!CHAN){setDot(false);return}
+ const c=sb.channel('esc-'+CHAN,{config:{broadcast:{self:false},presence:{key:Math.random().toString(36).slice(2)}}});
  c.on('broadcast',{event:'lib'},m=>adoptLib(m.payload));
  c.on('broadcast',{event:'l'},m=>adoptL(m.payload));
  c.on('presence',{event:'join'},()=>{if(!canCtl())return;if(LIB.t)write('p');if(S.t)write('l')});
@@ -659,7 +660,7 @@ function renderCfg(){
  let h=`<div class="card" style="--fc:var(--f1)"><h3>${esc(T('active'))}</h3><select id="selShow">`+LIB.formats.map(f=>`<optgroup label="${esc(f.name)}">`+LIB.shows.filter(x=>x.fid===f.id).map(x=>`<option value="${esc(x.id)}" ${x.id===LIB.active?'selected':''}>${esc(x.name)}${x.date?' · '+esc(x.date):''}</option>`).join('')+'</optgroup>').join('')+`</select><div class="dim">${esc(T('room'))}: ${esc(SALA)} · ${esc(T(sb&&!noTable?'saveCloud':'saveLocal'))}</div>`+(sb?(TOK?`<div class="row"><span class="dim">${esc(T('lgAs'))} ${esc(SALA)}</span><button class="b" data-c="logout">${esc(T('lgOut'))}</button></div>`:''):'')+`<div class="row"><button class="b" data-c="resetShow">${ic('reset',18)}</button><span class="dim">${esc(T('resetHelp'))}</span></div>`+
   links.map(([k,u])=>`<div class="row"><span class="dim" style="flex:1 1 100%">${esc(T(k))}</span><input readonly value="${esc(u)}"><button class="b" data-c="copy" data-u="${esc(u)}">${esc(T('copy2'))}</button></div>`).join('')+`</div>`;
  LIB.companies.forEach((c,ci)=>{
-  h+=`<div class="row" style="margin-top:6px"><input data-q="companies.${ci}.name" value="${esc(c.name)}" aria-label="${esc(T('cia'))}" style="font-weight:800;font-size:18px"><button class="x" data-c="delCia" data-i="${ci}" aria-label="x">${ic('x',20)}</button></div>`;
+  h+=`<div class="row" style="margin-top:6px"><input data-q="companies.${ci}.name" value="${esc(c.name)}" aria-label="${esc(T('cia'))}" style="font-weight:800;font-size:18px"><button class="x hide" data-c="delCia" data-i="${ci}" aria-label="x">${ic('x',20)}</button></div>`;
   LIB.formats.forEach((f,fi)=>{ if(f.cid!==c.id)return;
    h+=`<div class="card" style="--fc:${esc(f.c1)}"><div class="row"><input data-q="formats.${fi}.name" value="${esc(f.name)}" aria-label="${esc(T('fmtName'))}"><input type="color" data-q="formats.${fi}.c1" value="${esc(f.c1)}" aria-label="c1"><input type="color" data-q="formats.${fi}.c2" value="${esc(f.c2)}" aria-label="c2"><button class="x" data-c="delFmt" data-i="${fi}" aria-label="x">${ic('x',20)}</button></div>
    <div class="row"><label>${esc(T('narI'))}<input class="num" data-q="formats.${fi}.narI" data-ty="dur" value="${fmt(f.narI)}"></label><label>${esc(T('narD'))}<input class="num" data-q="formats.${fi}.narD" data-ty="dur" value="${fmt(f.narD)}"></label></div>
@@ -671,7 +672,7 @@ function renderCfg(){
   h+=`<div class="tools"><button data-c="newFmt" data-i="${ci}">+ ${esc(T('newFmt'))}</button></div>`;
  });
  h+=`<div class="card" style="--fc:#888"><h3>${esc(T('lib'))}</h3>`+(LIB.blocks||[]).map((x,k)=>`<div class="row"><span style="flex:1 1 auto;font-weight:700">${esc(x.title)}</span><span class="dim" style="flex:0 0 auto">${(x.parts||[]).length} · ${fmt(secDur(x))}</span><button class="x" data-c="delBlk" data-i="${k}" aria-label="x">${ic('x',20)}</button></div>`).join('')+`<div class="dim">${esc(T('libHelp'))}</div></div>`;
- h+=`<div class="tools" style="margin-top:8px"><button data-c="newCia">+ ${esc(T('newCia'))}</button></div>`;
+ 
  $('cfg').innerHTML=h;
 }
 function libSave(){if(!canCtl()){render();return}LIB.t=now();ls.set(KL,LIB);write('p');render()}
