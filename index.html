@@ -491,7 +491,7 @@ function renderLive(){
   $('sLine').innerHTML=P.secs.map((x,i)=>`<div style="flex:${x.nar===true?'0 0 14px':Math.max(1,secDur(x))+' 1 0'};${x.nar===true?'padding:0':''}" class="${i<S.s?'done':i===S.s?'now':''}"><i style="background:linear-gradient(90deg,${secCol(i).join(',')});width:${i<S.s?100:0}%"></i>${x.nar===true?'':`<span>${esc(x.title)}</span>`}</div>`).join('');
   let ex='';
   $('sExtra').innerHTML=ex;
-  const sm=$('sMsg');sm.classList.toggle('hide',!mg);if(mg&&sm.dataset.t!=String(mg.t)){sm.dataset.t=mg.t;sm.textContent=mg.tx;sm.classList.remove('pop');void sm.offsetWidth;sm.classList.add('pop')}
+  const sm=$('sMsg');sm.classList.toggle('hide',!mg);if(mg&&(sm.dataset.mt!=String(mg.t)||sm.textContent!==mg.tx)){sm.dataset.mt=mg.t;sm.textContent=mg.tx;sm.classList.remove('pop');void sm.offsetWidth;sm.classList.add('pop')}
  }else{
   $('rTitle').textContent=sec.title;
   $('rDots').innerHTML=segs(st,sec);
