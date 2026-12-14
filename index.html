@@ -45,7 +45,21 @@ body.view #top .tabs,body.view #tb-home{visibility:hidden}
 #qrBox .qr{background:#fff;padding:14px;border-radius:16px;width:min(70vw,300px)}#qrBox .qr svg{width:100%;height:auto;display:block}
 #qrBox .dim{color:var(--dim);font-size:14px;word-break:break-all}
 #qrBox button{background:#222;color:#fff;font-weight:700}
-#rQR{flex:none;min-height:36px;padding:0 10px;font-size:13px;font-weight:800;background:#111;color:var(--dim)}
+#rQR{flex:none;min-height:36px;padding:0 10px;font-size:13px;font-weight:800;background:#111;color:var(--dim);letter-spacing:.06em}
+#rQR.open{background:#0e2a1c;color:#3ddc97}#rQR.closed{background:linear-gradient(90deg,#3ddc97,#22b8ff);color:#000}
+#sWait{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
+#sWait b{font:900 clamp(30px,6vw,80px)/1.05 Archivo,Inter,sans-serif;background:linear-gradient(90deg,#ff4d8d,#ffc23d);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sWait span{color:var(--dim);font-size:clamp(16px,2vw,24px)}
+#log{max-width:900px;margin:0 auto;padding:12px 12px 60px;display:flex;flex-direction:column;gap:12px;font-size:15px}
+#log .card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#log h2{font-size:22px}#log .dim{color:var(--dim);font-size:13px}
+#log .runs{display:flex;gap:6px;overflow-x:auto}#log .runs button{flex:none;border-radius:99px;font-size:13px;font-weight:700;color:var(--dim)}#log .runs button.on{background:#fff;color:#000}
+#log .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#log .kp div{background:var(--bg);border-radius:10px;padding:8px}#log .kp b{display:block;font-size:20px}
+#log .bk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 64px;gap:8px;align-items:center;font-size:14px}
+#log .bk .br{position:relative;height:16px;background:#151515;border-radius:99px}#log .bk .br i{position:absolute;inset:0 auto 0 0;border-radius:99px;opacity:.9}#log .bk .br u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;text-decoration:none}
+#log table{width:100%;border-collapse:collapse;font-size:13.5px}#log td,#log th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}#log th{color:var(--dim);font-weight:600}
+#log .late{color:var(--red)}#log .early{color:var(--ok)}#log .ev{color:var(--dim)}
+#log .tools{display:flex;gap:6px;flex-wrap:wrap}#log .tools button{background:var(--bg);border:1px solid var(--line)}
 </style>
 <nav id="top">
   <button id="tb-home" data-mode="home" aria-label="Inicio" style="padding:0 8px;min-height:38px;background:transparent;color:var(--dim)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></button>
@@ -264,6 +278,8 @@ svg{display:block}#rSub span{white-space:nowrap}
 #home .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 </style>
 <section id="home" class="hide"></section>
+<section id="log" class="hide"></section>
+<div id="sWait" class="hide"><b></b><span></span></div>
 <div id="qrBox" class="hide"></div>
 <section id="edit" class="hide"></section>
 <style>
@@ -328,10 +344,10 @@ es:{bPub:'Público: personajes, cartas y presentación',bImpro:'Impro',bConf:'El
 ca:{bPub:'Públic: personatges, cartes i presentació',bImpro:'Impro',bConf:'L\'assassí confessa i recapitula',vPact:'Assaig i pacte de la tornada amb el públic',vSong:'Cançó sencera',dImpro:'Impro',hBelen:'Cartes repartides: moren en ordre. Al final, l\'assassí confessa i recapitula la història.',hVil:'Una estrofa per persona. Acaba amb la tornada.'},
 eu:{bPub:'Publikoa: pertsonaiak, kartak eta aurkezpena',bImpro:'Inpro',bConf:'Hiltzaileak aitortu eta laburbiltzen du',vPact:'Leloaren entsegua publikoarekin',vSong:'Abesti osoa',dImpro:'Inpro',hBelen:'Kartak banatuta: ordenan hiltzen dira. Amaieran, hiltzaileak aitortu eta istorioa laburbiltzen du.',hVil:'Ahapaldi bat pertsona bakoitzeko. Leloarekin amaitu.'}};
 for(const k in L2)Object.assign(L[k],L2[k]);
-Object.assign(L.eu,{viewTitle:'Gela bat ikusi bakarrik',viewHelp:'Pantailarako (tableta): idatzi gelaren kodea edo eskaneatu agintearen QRa. Ez da konturik behar.',roomCode:'Gelaren kodea',viewGo:'Gela ikusi',badCode:'Kode hori ez dago.',codeHelp:'Tabletarako: ireki aplikazioa, idatzi kode hau «Gela bat ikusi bakarrik» atalean edo eskaneatu QRa.',newCode:'Kodea aldatu',blk:'Blokea',notStarted:'Hasi gabe',startsAt:'Hasiera',endsAt:'amaiera',endShort:'amaiera',plannedC:'Aurreikusia',hello:'Sartu zure kontuarekin edo sortu berri bat.',hi:'Kaixo,',user:'Erabiltzailea',reg:'Kontua sortu',regGo:'Kontua sortu eta sartu',regHelp:'Erabiltzailea: minuskulak, zenbakiak eta marratxoak (3-30). Pasahitza: gutxienez 6 karaktere.',regBad:'Ezin izan da sortu: erabiltzailea badago edo ez da baliozkoa.',pickFmt:'Aukeratu formatua',pickShow:'Aukeratu ikuskizuna eta gailua',homeHelp:'Pantaila: eszenatokira begira dagoen tableta. Agintea: zuzenekoa daramana (mugikorra edo ordenagailua).',players:'Jokalariak',narBy:'Narratzailea',all:'Denak',team:'Taldea',roleImpro:'Inpro',roleNar:'Narrazioa',roleTec:'Teknikoa',addMember:'Pertsona gehitu',col2:'2. kolorea',toLib:'Txantiloi gisa gorde'});
-Object.assign(L.ca,{viewTitle:'Només veure una sala',viewHelp:'Per a la pantalla (tauleta): escriu el codi de la sala o escaneja el QR del comandament. No cal compte.',roomCode:'Codi de la sala',viewGo:'Veure la sala',badCode:'Aquest codi no existeix.',codeHelp:'Per a la tauleta: obre l\'app, escriu aquest codi a «Només veure una sala» o escaneja el QR.',newCode:'Canviar codi',blk:'Bloc',notStarted:'Sense començar',startsAt:'Comença',endsAt:'acaba',endShort:'fi',plannedC:'Previst',hello:'Entra amb el teu compte o crea\'n un de nou.',hi:'Hola,',user:'Usuari',reg:'Crear compte',regGo:'Crear compte i entrar',regHelp:'Usuari: minúscules, números i guions (3-30). Contrasenya: almenys 6 caràcters.',regBad:'No s\'ha pogut crear: l\'usuari ja existeix o no és vàlid.',pickFmt:'Tria el format',pickShow:'Tria el xou i el dispositiu',homeHelp:'Pantalla: la tauleta de cara a l\'escenari. Comandament: qui porta el directe (mòbil o portàtil).',players:'Juguen',narBy:'Narra',all:'Tots',team:'Equip',roleImpro:'Impro',roleNar:'Narració',roleTec:'Tècnica',addMember:'Afegir persona',col2:'2n color',toLib:'Desar com a plantilla'});
-Object.assign(L.es,{viewTitle:'Solo ver una sala',viewHelp:'Para la pantalla (tablet): escribe el código de la sala o escanea el QR del mando. No hace falta cuenta.',roomCode:'Código de la sala',viewGo:'Ver la sala',badCode:'Ese código no existe.',codeHelp:'Para la tablet: abre la app, escribe este código en «Solo ver una sala» o escanea el QR.',newCode:'Cambiar código',blk:'Bloque',notStarted:'Sin empezar',startsAt:'Empieza',endsAt:'termina',endShort:'fin',plannedC:'Previsto',hello:'Entra con tu cuenta o crea una nueva.',hi:'Hola,',user:'Usuario',reg:'Crear cuenta',regGo:'Crear cuenta y entrar',regHelp:'Usuario: minúsculas, números y guiones (3-30). Contraseña: al menos 6 caracteres.',regBad:'No se pudo crear: el usuario ya existe o no es válido.',pickFmt:'Elige el formato',pickShow:'Elige el show y el dispositivo',homeHelp:'Pantalla: la tablet de cara al escenario. Mando: quien lleva el directo (móvil o portátil).',players:'Juegan',narBy:'Narra',all:'Todos',team:'Equipo',roleImpro:'Impro',roleNar:'Narración',roleTec:'Técnica',addMember:'Añadir persona',col2:'2º color',toLib:'Guardar como plantilla'});
-Object.assign(L.gl,{viewTitle:'Só ver unha sala',viewHelp:'Para a pantalla (tablet): escribe o código da sala ou escanea o QR do mando. Non fai falta conta.',roomCode:'Código da sala',viewGo:'Ver a sala',badCode:'Ese código non existe.',codeHelp:'Para a tablet: abre a app, escribe este código en «Só ver unha sala» ou escanea o QR.',newCode:'Cambiar código',blk:'Bloque',notStarted:'Sen comezar',startsAt:'Comeza',endsAt:'remata',endShort:'fin',plannedC:'Previsto',hello:'Entra coa túa conta ou crea unha nova.',hi:'Ola,',user:'Usuario',reg:'Crear conta',regGo:'Crear conta e entrar',regHelp:'Usuario: minúsculas, números e guións (3-30). Contrasinal: polo menos 6 caracteres.',regBad:'Non se puido crear: o usuario xa existe ou non é válido.',pickFmt:'Escolle o formato',pickShow:'Escolle o show e o dispositivo',homeHelp:'Pantalla: a tablet de cara ao escenario. Mando: quen leva o directo (móbil ou portátil).',players:'Xogan',narBy:'Narra',all:'Todos',team:'Equipo',roleImpro:'Impro',roleNar:'Narración',roleTec:'Técnica',addMember:'Engadir persoa',col2:'2ª cor',toLib:'Gardar como modelo'});
+Object.assign(L.eu,{openRoom:'Gela ireki',closeRoom:'Gela itxi',roomOpen:'Gela irekita',roomClosed:'Gela itxita',roomHelp:'Ireki hasteko zaudenean: tabletarako kodea eta QRa agertuko dira.',closeHelp:'Ikuskizunaren erregistroa gorde eta zerora jartzen du.',waiting:'Agintearen zain…',logs:'Ikuskizunen erregistroak',logTitle:'Ikuskizunaren erregistroa',noLogs:'Ez dago erregistrorik oraindik. Gela ixtean edo berrabiaraztean gordetzen da.',live:'Zuzenean',real:'Benetakoa',planned2:'Aurreikusia',startAt:'Hasiera',endAt2:'Amaiera',totalReal:'Guztira',byBlock:'Blokeka',logHelp:'Barra: benetako denbora. Marra zuria: aurreikusia.',steps2:'Urratsez urrats',hour:'Ordua',pauses:'pausak',msgs:'Mezuak',copyLog:'Kopiatu',del:'Ezabatu',viewTitle:'Gela bat ikusi bakarrik',viewHelp:'Pantailarako (tableta): idatzi gelaren kodea edo eskaneatu agintearen QRa. Ez da konturik behar.',roomCode:'Gelaren kodea',viewGo:'Gela ikusi',badCode:'Kode hori ez dago.',codeHelp:'Tabletarako: ireki aplikazioa, idatzi kode hau «Gela bat ikusi bakarrik» atalean edo eskaneatu QRa.',newCode:'Kodea aldatu',blk:'Blokea',notStarted:'Hasi gabe',startsAt:'Hasiera',endsAt:'amaiera',endShort:'amaiera',plannedC:'Aurreikusia',hello:'Sartu zure kontuarekin edo sortu berri bat.',hi:'Kaixo,',user:'Erabiltzailea',reg:'Kontua sortu',regGo:'Kontua sortu eta sartu',regHelp:'Erabiltzailea: minuskulak, zenbakiak eta marratxoak (3-30). Pasahitza: gutxienez 6 karaktere.',regBad:'Ezin izan da sortu: erabiltzailea badago edo ez da baliozkoa.',pickFmt:'Aukeratu formatua',pickShow:'Aukeratu ikuskizuna eta gailua',homeHelp:'Pantaila: eszenatokira begira dagoen tableta. Agintea: zuzenekoa daramana (mugikorra edo ordenagailua).',players:'Jokalariak',narBy:'Narratzailea',all:'Denak',team:'Taldea',roleImpro:'Inpro',roleNar:'Narrazioa',roleTec:'Teknikoa',addMember:'Pertsona gehitu',col2:'2. kolorea',toLib:'Txantiloi gisa gorde'});
+Object.assign(L.ca,{openRoom:'Obrir sala',closeRoom:'Tancar sala',roomOpen:'Sala oberta',roomClosed:'Sala tancada',roomHelp:'Obre-la quan comencis: hi apareixen el codi i el QR per a la tauleta.',closeHelp:'Desa el registre del xou i el deixa a zero.',waiting:'Esperant el comandament…',logs:'Registres dels xous',logTitle:'Registre del xou',noLogs:'Encara no hi ha registres. Se\'n desa un en tancar la sala o reiniciar el xou.',live:'En directe',real:'Real',planned2:'Previst',startAt:'Inici',endAt2:'Fi',totalReal:'Total real',byBlock:'Per blocs',logHelp:'Barra: temps real. Ratlla blanca: el previst.',steps2:'Pas a pas',hour:'Hora',pauses:'pauses',msgs:'Missatges',copyLog:'Copiar',del:'Esborrar',viewTitle:'Només veure una sala',viewHelp:'Per a la pantalla (tauleta): escriu el codi de la sala o escaneja el QR del comandament. No cal compte.',roomCode:'Codi de la sala',viewGo:'Veure la sala',badCode:'Aquest codi no existeix.',codeHelp:'Per a la tauleta: obre l\'app, escriu aquest codi a «Només veure una sala» o escaneja el QR.',newCode:'Canviar codi',blk:'Bloc',notStarted:'Sense començar',startsAt:'Comença',endsAt:'acaba',endShort:'fi',plannedC:'Previst',hello:'Entra amb el teu compte o crea\'n un de nou.',hi:'Hola,',user:'Usuari',reg:'Crear compte',regGo:'Crear compte i entrar',regHelp:'Usuari: minúscules, números i guions (3-30). Contrasenya: almenys 6 caràcters.',regBad:'No s\'ha pogut crear: l\'usuari ja existeix o no és vàlid.',pickFmt:'Tria el format',pickShow:'Tria el xou i el dispositiu',homeHelp:'Pantalla: la tauleta de cara a l\'escenari. Comandament: qui porta el directe (mòbil o portàtil).',players:'Juguen',narBy:'Narra',all:'Tots',team:'Equip',roleImpro:'Impro',roleNar:'Narració',roleTec:'Tècnica',addMember:'Afegir persona',col2:'2n color',toLib:'Desar com a plantilla'});
+Object.assign(L.es,{openRoom:'Abrir sala',closeRoom:'Cerrar sala',roomOpen:'Sala abierta',roomClosed:'Sala cerrada',roomHelp:'Ábrela cuando vayas a empezar: ahí aparecen el código y el QR para la tablet.',closeHelp:'Guarda el registro del show y lo deja a cero.',waiting:'Esperando al mando…',logs:'Registros de los shows',logTitle:'Registro del show',noLogs:'Aún no hay registros. Se guarda uno al cerrar la sala o al reiniciar el show.',live:'En directo',real:'Real',planned2:'Previsto',startAt:'Inicio',endAt2:'Fin',totalReal:'Total real',byBlock:'Por bloques',logHelp:'Barra: tiempo real. Raya blanca: lo previsto.',steps2:'Paso a paso',hour:'Hora',pauses:'pausas',msgs:'Mensajes',copyLog:'Copiar',del:'Borrar',viewTitle:'Solo ver una sala',viewHelp:'Para la pantalla (tablet): escribe el código de la sala o escanea el QR del mando. No hace falta cuenta.',roomCode:'Código de la sala',viewGo:'Ver la sala',badCode:'Ese código no existe.',codeHelp:'Para la tablet: abre la app, escribe este código en «Solo ver una sala» o escanea el QR.',newCode:'Cambiar código',blk:'Bloque',notStarted:'Sin empezar',startsAt:'Empieza',endsAt:'termina',endShort:'fin',plannedC:'Previsto',hello:'Entra con tu cuenta o crea una nueva.',hi:'Hola,',user:'Usuario',reg:'Crear cuenta',regGo:'Crear cuenta y entrar',regHelp:'Usuario: minúsculas, números y guiones (3-30). Contraseña: al menos 6 caracteres.',regBad:'No se pudo crear: el usuario ya existe o no es válido.',pickFmt:'Elige el formato',pickShow:'Elige el show y el dispositivo',homeHelp:'Pantalla: la tablet de cara al escenario. Mando: quien lleva el directo (móvil o portátil).',players:'Juegan',narBy:'Narra',all:'Todos',team:'Equipo',roleImpro:'Impro',roleNar:'Narración',roleTec:'Técnica',addMember:'Añadir persona',col2:'2º color',toLib:'Guardar como plantilla'});
+Object.assign(L.gl,{openRoom:'Abrir sala',closeRoom:'Pechar sala',roomOpen:'Sala aberta',roomClosed:'Sala pechada',roomHelp:'Ábrea cando vaias comezar: aí aparecen o código e o QR para a tablet.',closeHelp:'Garda o rexistro do show e déixao a cero.',waiting:'Agardando polo mando…',logs:'Rexistros dos shows',logTitle:'Rexistro do show',noLogs:'Aínda non hai rexistros. Gárdase un ao pechar a sala ou ao reiniciar o show.',live:'En directo',real:'Real',planned2:'Previsto',startAt:'Inicio',endAt2:'Fin',totalReal:'Total real',byBlock:'Por bloques',logHelp:'Barra: tempo real. Raia branca: o previsto.',steps2:'Paso a paso',hour:'Hora',pauses:'pausas',msgs:'Mensaxes',copyLog:'Copiar',del:'Borrar',viewTitle:'Só ver unha sala',viewHelp:'Para a pantalla (tablet): escribe o código da sala ou escanea o QR do mando. Non fai falta conta.',roomCode:'Código da sala',viewGo:'Ver a sala',badCode:'Ese código non existe.',codeHelp:'Para a tablet: abre a app, escribe este código en «Só ver unha sala» ou escanea o QR.',newCode:'Cambiar código',blk:'Bloque',notStarted:'Sen comezar',startsAt:'Comeza',endsAt:'remata',endShort:'fin',plannedC:'Previsto',hello:'Entra coa túa conta ou crea unha nova.',hi:'Ola,',user:'Usuario',reg:'Crear conta',regGo:'Crear conta e entrar',regHelp:'Usuario: minúsculas, números e guións (3-30). Contrasinal: polo menos 6 caracteres.',regBad:'Non se puido crear: o usuario xa existe ou non é válido.',pickFmt:'Escolle o formato',pickShow:'Escolle o show e o dispositivo',homeHelp:'Pantalla: a tablet de cara ao escenario. Mando: quen leva o directo (móbil ou portátil).',players:'Xogan',narBy:'Narra',all:'Todos',team:'Equipo',roleImpro:'Impro',roleNar:'Narración',roleTec:'Técnica',addMember:'Engadir persoa',col2:'2ª cor',toLib:'Gardar como modelo'});
 Object.assign(L.gl,{minIn:'mínimo en',inRange:'na franxa',tmFixed:'Duración fixa',tmRange:'Estimada (mín–máx)',tmFree:'Libre (conta cara adiante)',warn:'Avisar se me paso',part:'Parte',addPart:'Engadir parte',addBlk:'Engadir bloque…',newBlock:'Bloque novo',narBlk:'Narración',toLib:'Gardar como modelo',saved:'Gardado',lib:'Modelos de bloques',libHelp:'Os bloques gardados aparecen en Escaleta → Engadir bloque.',estOpt:'estimación (opcional)',msgPh:'Mensaxe para o escenario',send:'Enviar',quick:'Ide rematando|Quedan 2 min|Máis ritmo|Moi ben!|Mirade o tempo',lab:'Etiqueta',resetShort:'Reiniciar show',sure2:'Seguro?',resetHelp:'Reiniciar o show: volve ao principio e pon todos os reloxos a cero (toca dúas veces).',resetShow:'Reiniciar o show desde cero',lgTitle:'Entra para levar o directo',lgGo:'Entrar',lgPass:'Contrasinal',lgBad:'Usuario ou contrasinal incorrectos',lgAs:'Sesión iniciada como',lgOut:'Saír',cia:'Compañía',newCia:'Compañía nova',durMin:'Duración obxectivo mín.',durMax:'Duración obxectivo máx.',endWant:'Fin desexado',target:'obxectivo',linkStage:'Ligazón da pantalla (tablet)',linkRemote:'Ligazón do mando (móbil)',copy2:'Copiar',copied:'Copiada',unlockHint:'Nas ligazóns de directo non se ven as pestanas. Toca 3 veces o punto de conexión para recuperalas.',cfg:'Axustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Gárdase en cada dispositivo e compártese en directo',saveCloud:'Gardado en Supabase',fmtName:'Nome do formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show novo',newFmt:'Formato novo',copy:'copia',free:'sen límite',onTime:'en tempo',late:'tarde',early:'adiantados',before:'Antes de',closing:'Peche do show',nar:'Narrador',hNar:'O narrador presenta o xogo.',hNarEnd:'O narrador pecha o show.',narEd:'Narrador antes (0 = sen)'});
 Object.assign(L.es,{minIn:'mínimo en',inRange:'en la franja',tmFixed:'Duración fija',tmRange:'Estimada (mín–máx)',tmFree:'Libre (cuenta hacia adelante)',warn:'Avisar si me paso',part:'Parte',addPart:'Añadir parte',addBlk:'Añadir bloque…',newBlock:'Bloque nuevo',narBlk:'Narración',toLib:'Guardar como plantilla',saved:'Guardado',lib:'Modelos de bloques',libHelp:'Los bloques guardados aparecen en Escaleta → Añadir bloque.',estOpt:'estimación (opcional)',msgPh:'Mensaje para el escenario',send:'Enviar',quick:'Id terminando|Quedan 2 min|Más ritmo|¡Muy bien!|Mirad el tiempo',lab:'Etiqueta',resetShort:'Reiniciar show',sure2:'¿Seguro?',resetHelp:'Reiniciar el show: vuelve al principio y pone todos los relojes a cero (toca dos veces).',resetShow:'Reiniciar el show desde cero',lgTitle:'Entra para llevar el directo',lgGo:'Entrar',lgPass:'Contraseña',lgBad:'Usuario o contraseña incorrectos',lgAs:'Sesión iniciada como',lgOut:'Salir',cia:'Compañía',newCia:'Compañía nueva',durMin:'Duración objetivo mín.',durMax:'Duración objetivo máx.',endWant:'Fin deseado',target:'objetivo',linkStage:'Enlace de la pantalla (tablet)',linkRemote:'Enlace del mando (móvil)',copy2:'Copiar',copied:'Copiado',unlockHint:'En los enlaces de directo no se ven las pestañas. Toca 3 veces el punto de conexión para recuperarlas.',cfg:'Ajustes',estim:'estimado',active:'Show activo',room:'Sala',saveLocal:'Se guarda en cada dispositivo y se comparte en directo',saveCloud:'Guardado en Supabase',fmtName:'Nombre del formato',narI:'Narración inicial',narD:'Cada narración',shows:'Shows',isActive:'Activo',activate:'Activar',dup:'Duplicar',newShow:'Show nuevo',newFmt:'Formato nuevo',copy:'copia',free:'sin límite',onTime:'en tiempo',late:'tarde',early:'adelantados',before:'Antes de',closing:'Cierre del show',nar:'Narrador',hNar:'El narrador presenta el juego.',hNarEnd:'El narrador cierra el show.',narEd:'Narrador antes (0 = sin)'});
 Object.assign(L.ca,{minIn:'mínim en',inRange:'dins la franja',tmFixed:'Durada fixa',tmRange:'Estimada (mín–màx)',tmFree:'Lliure (compta endavant)',warn:'Avisar si em passo',part:'Part',addPart:'Afegir part',addBlk:'Afegir bloc…',newBlock:'Bloc nou',narBlk:'Narració',toLib:'Desar com a plantilla',saved:'Desat',lib:'Plantilles de blocs',libHelp:'Els blocs desats apareixen a Escaleta → Afegir bloc.',estOpt:'estimació (opcional)',msgPh:'Missatge per a l\'escenari',send:'Enviar',quick:'Aneu acabant|Queden 2 min|Més ritme|Molt bé!|Mireu el temps',lab:'Etiqueta',resetShort:'Reiniciar xou',sure2:'Segur?',resetHelp:'Reiniciar el xou: torna al principi i posa tots els rellotges a zero (toca dues vegades).',resetShow:'Reiniciar el xou des de zero',lgTitle:'Entra per portar el directe',lgGo:'Entrar',lgPass:'Contrasenya',lgBad:'Usuari o contrasenya incorrectes',lgAs:'Sessió iniciada com',lgOut:'Sortir',cia:'Companyia',newCia:'Companyia nova',durMin:'Durada objectiu mín.',durMax:'Durada objectiu màx.',endWant:'Fi desitjat',target:'objectiu',linkStage:'Enllaç de la pantalla (tauleta)',linkRemote:'Enllaç del comandament (mòbil)',copy2:'Copiar',copied:'Copiat',unlockHint:'Als enllaços de directe no es veuen les pestanyes. Toca 3 cops el punt de connexió per recuperar-les.',cfg:'Ajustos',estim:'estimat',active:'Xou actiu',room:'Sala',saveLocal:'Es desa a cada dispositiu i es comparteix en directe',saveCloud:'Desat a Supabase',fmtName:'Nom del format',narI:'Narració inicial',narD:'Cada narració',shows:'Xous',isActive:'Actiu',activate:'Activar',dup:'Duplicar',newShow:'Xou nou',newFmt:'Format nou',copy:'còpia',free:'sense límit',onTime:'a temps',late:'tard',early:'avançats',before:'Abans de',closing:'Tancament del xou',nar:'Narrador',hNar:'El narrador presenta el joc.',hNarEnd:'El narrador tanca el xou.',narEd:'Narrador abans (0 = sense)'});
@@ -401,14 +417,14 @@ let TOK=ls.get('esc_tok')||'';
 let sbFail=false;
 const canCtl=()=>!VIEWCODE&&(!SBMODE||sbFail||!!TOK);
 const needLogin=()=>SBMODE&&!VIEWCODE&&!sbFail&&!TOK;
-function persist(id,doc,ms){if(!sb||noTable||!TOK)return;clearTimeout(upT[id]);upT[id]=setTimeout(async()=>{try{const r=await sb.rpc('esc_save',{p_token:TOK,p_id:id,p_data:clone(doc)});if(r.error)noTable=true;else if(r.data===false){TOK='';ls.set('esc_tok','');render()}}catch(e){}},ms)}
+function persist(id,doc,ms){if(!sb||noTable||!TOK)return;clearTimeout(upT[id]);upT[id]=setTimeout(async()=>{try{const r=await sb.rpc('esc_save',{p_token:TOK,p_id:id,p_data:clone(doc)});if(r.error){}else if(r.data===false){TOK='';ls.set('esc_tok','');render()}}catch(e){}},ms)}
 async function login(u,pw,reg){if(!sb)return false;u=String(u||'').trim().toLowerCase();try{const r=await sb.rpc(reg?'esc_register':'esc_login',{p_user:u,p_pass:pw});if(r.data){ls.set('esc_tok',r.data);ls.set('esc_userName',u);ls.set('esc_mode','home');location.reload();return true}}catch(e){}return false}
 async function logout(){try{if(sb&&TOK)await sb.rpc('esc_logout',{p_token:TOK})}catch(e){}TOK='';ls.set('esc_tok','');mode='home';render()}
 async function write(which){
  const doc=which==='p'?LIB:S;
  ls.set(which==='p'?KL:KS,doc);
  if(!canCtl())return;
- if(ch){try{ch.send({type:'broadcast',event:which==='p'?'lib':'l',payload:clone(doc)})}catch(e){}persist((which==='p'?'lib:':'live:')+SALA,doc,which==='p'?500:1500);return}
+ if(sb){if(ch){try{ch.send({type:'broadcast',event:which==='p'?'lib':'l',payload:clone(doc)})}catch(e){}}persist((which==='p'?'lib:':'live:')+SALA,doc,which==='p'?600:300);return}
  if(!db)return;
  if(which==='p'){if(wP){qP=true;return}wP=true}else{if(wL){qL=true;return}wL=true}
  try{await db.doc('live/'+(which==='p'?'lib':'state')).set(clone(doc))}catch(e){}
@@ -419,6 +435,8 @@ function commitP(re){if(!canCtl()){render();return}P.t=now();LIB.t=now();clamp()
 function adoptLib(d){if(d&&d.shows&&d.formats&&(d.t||0)>(LIB.t||0)){LIB=clone(d);normLib();P=activePlan();ls.set(KL,LIB);clamp();renderSoft()}}
 function adoptL(d){if(d&&typeof d.s==='number'&&(d.t||0)>(S.t||0)){S=clone(d);ls.set(KS,S);clamp();renderSoft()}}
 function loadJS(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+let chOK=false,pollT=null;
+function startPoll(){if(pollT)return;const tick2=async()=>{try{if(VIEWCODE){const r=await sb.rpc('esc_view',{p_code:VIEWCODE});if(r.data){if(r.data.lib)adoptLib(r.data.lib);if(r.data.live)adoptL(r.data.live);if(!chOK)setDot(true)}}else if(TOK){const r=await sb.rpc('esc_load',{p_token:TOK});if(r.data){if(r.data.lib)adoptLib(r.data.lib);if(r.data.live)adoptL(r.data.live);if(!chOK)setDot(true)}}}catch(e){}pollT=setTimeout(tick2,chOK?15000:2500)};pollT=setTimeout(tick2,2500)}
 async function startSupabase(){
  try{await loadJS('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js')}catch(e){setDot(false);sbFail=true;render();return}
  sb=window.supabase.createClient(SB_URL,SB_KEY);
@@ -427,12 +445,13 @@ async function startSupabase(){
   render();if(!CHAN){setDot(false);return}}
  if(TOK){try{const r=await sb.rpc('esc_load',{p_token:TOK});if(r.error){noTable=true}else if(!r.data){TOK='';ls.set('esc_tok','')}else{CHAN=r.data.chan||'';if(r.data.code){RCODE=r.data.code;ls.set('esc_code',RCODE)}if(r.data.lib)adoptLib(r.data.lib);if(r.data.live)adoptL(r.data.live)}}catch(e){}}
  render();
+ startPoll();
  if(!CHAN){setDot(false);return}
  const c=sb.channel('esc-'+CHAN,{config:{broadcast:{self:false},presence:{key:Math.random().toString(36).slice(2)}}});
  c.on('broadcast',{event:'lib'},m=>adoptLib(m.payload));
  c.on('broadcast',{event:'l'},m=>adoptL(m.payload));
  c.on('presence',{event:'join'},()=>{if(!canCtl())return;if(LIB.t)write('p');if(S.t)write('l')});
- c.subscribe(async st=>{if(st==='SUBSCRIBED'){ch=c;setDot(true);try{await c.track({on:1})}catch(e){}}else if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT'){setDot(false)}});
+ c.subscribe(async st=>{if(st==='SUBSCRIBED'){ch=c;chOK=true;setDot(true);try{await c.track({on:1})}catch(e){}}else if(st==='CLOSED'||st==='CHANNEL_ERROR'||st==='TIMED_OUT'){chOK=false}});
 }
 (async()=>{
  if(!(window.claude&&window.claude.use)){startSupabase();return}
@@ -445,9 +464,15 @@ async function startSupabase(){
 function setDot(on){const d=$('dot');d.className=on?'on':'';d.title=T(on?'on':'off')}
 
 /* ---------- actions ---------- */
-function go(s,k){if(!canCtl())return;const t=now();S.log=S.log||{};S.log[S.s+'.'+S.k]=S.acc+(S.on?t-S.at:0);S.s=s;S.k=k;S.acc=S.log[s+'.'+k]||0;S.at=t;commitL()}
+function logEv(ty,x){S.ev=S.ev||[];S.ev.push(Object.assign({t:now(),ty,s:S.s,k:S.k},x||{}));if(S.ev.length>600)S.ev=S.ev.slice(-600)}
+function go(s,k){if(!canCtl())return;const t=now();S.log=S.log||{};S.log[S.s+'.'+S.k]=S.acc+(S.on?t-S.at:0);S.s=s;S.k=k;S.acc=S.log[s+'.'+k]||0;S.at=t;if(S.sh)logEv('go');commitL()}
+function buildRun(){const sh=activeShow()||{};const ev=S.ev||[];return {id:'r'+now(),sid:sh.id,name:sh.name||'',title:P.title,at:(ev[0]||{}).t||now(),end:now(),ev:clone(ev),plan:P.secs.map(x=>({ti:x.nar===true?T('narBlk'):x.title,nar:x.nar===true,st:steps(x).map(q=>({n:q.n,d:+q.d||0}))}))}}
+function archiveRun(){if(!(S.ev||[]).some(e=>e.ty==='start'))return;LIB.runs=LIB.runs||[];LIB.runs.unshift(buildRun());LIB.runs=LIB.runs.slice(0,40);LIB.t=now();ls.set(KL,LIB);write('p')}
+function resetLive(){archiveRun();S=DEF_LIVE();commitL()}
+function openRoom(){if(!canCtl())return;if(!S.open){S.open=true;logEv('open');commitL()}}
+function closeRoom(){if(!canCtl())return;logEv('close');S.open=false;archiveRun();S=DEF_LIVE();commitL()}
 const A={
- play(){if(!canCtl())return;const t=now();if(S.on){S.acc+=t-S.at;S.on=false}else{S.at=t;S.on=true;if(!S.sh)S.sh=t;wake()}commitL()},
+ play(){if(!canCtl())return;const t=now();if(S.on){S.acc+=t-S.at;S.on=false;logEv('pause')}else{S.at=t;S.on=true;if(!S.open){S.open=true;logEv('open')}if(!S.sh){S.sh=t;logEv('start')}else logEv('play');wake()}commitL()},
  nextStep(){const m=steps(P.secs[S.s]).length;if(S.k<m-1)go(S.s,S.k+1);else if(S.s<P.secs.length-1)go(S.s+1,0)},
  prevStep(){if(S.k>0)go(S.s,S.k-1);else if(S.s>0)go(S.s-1,Math.max(0,steps(P.secs[S.s-1]).length-1))},
  nextSec(){if(S.s<P.secs.length-1)go(S.s+1,0)},
@@ -461,15 +486,19 @@ function render(){
  document.documentElement.lang=lang;
  const NL=needLogin();if(NL)mode='home';if(VIEWCODE)mode='stage';document.body.classList.toggle('view',!!VIEWCODE);
  document.body.classList.toggle('stage',mode==='stage');document.body.classList.toggle('nolog',NL);
- for(const m of ['home','stage','remote','edit','cfg']){$(m).classList.toggle('hide',m!==mode);const b=$('tb-'+m);if(m!=='home')b.textContent=T(m);b.setAttribute('aria-pressed',m===mode)}
+ for(const m of ['home','stage','remote','edit','cfg','log']){$(m).classList.toggle('hide',m!==mode);const b=$('tb-'+m);if(!b)continue;if(m!=='home')b.textContent=T(m);b.setAttribute('aria-pressed',m===mode)}
+ {const w=$('sWait'),on=!!(VIEWCODE&&mode==='stage'&&!S.open);w.classList.toggle('hide',!on);if(on){w.querySelector('b').textContent=T('waiting');w.querySelector('span').textContent=P.title||''}}
+ {const q=$('rQR');q.textContent=S.open?(RCODE||'QR'):T('openRoom');q.className=S.open?'open':'closed'}
  $('tb-home').style.color=mode==='home'?'#fff':'';
  $('flagbtn').innerHTML=FL[lang];
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
  const rr=$('rReset');if(!rr.classList.contains('warn'))rr.innerHTML=ic('reset',18)+esc(T('resetShort'));
- if(mode==='home')renderHome();else if(mode==='edit')renderEdit();else if(mode==='cfg')renderCfg();else renderLive();
+ if(mode==='home')renderHome();else if(mode==='log')renderLog();else if(mode==='edit')renderEdit();else if(mode==='cfg')renderCfg();else renderLive();
  tick();
 }
 function renderSoft(){
+ {const w=$('sWait'),on=!!(VIEWCODE&&mode==='stage'&&!S.open);w.classList.toggle('hide',!on);if(on){w.querySelector('b').textContent=T('waiting');w.querySelector('span').textContent=P.title||''}const q=$('rQR');q.textContent=S.open?(RCODE||'QR'):T('openRoom');q.className=S.open?'open':'closed'}
+ if(mode==='log'){renderLog();return}
  if(mode==='home'){if(!needLogin())renderHome();return}
  if(mode==='cfg'){const a=document.activeElement;if(a&&$('cfg').contains(a)&&a.matches('input,select'))return;renderCfg();return}
  if(mode==='edit'){const a=document.activeElement;if(a&&$('edit').contains(a)&&a.matches('input,textarea'))return;renderEdit();return}
@@ -524,7 +553,7 @@ function renderLive(){
 function bar(i,f){i.style.width=Math.min(100,f*100)+'%';const c=f>1?'over':'';if(i.className!==c)i.className=c}
 function segFill(box,f){const n=box.querySelector('span.now i');if(n)n.style.width=Math.min(100,f*100)+'%'}
 function tick(){
- if(mode==='edit'||mode==='home'||mode==='cfg')return;
+ if(mode==='edit'||mode==='home'||mode==='cfg'||mode==='log')return;
  const sec=P.secs[S.s],st=steps(sec),cur=st[S.k]||{d:0};
  const isN=!!(sec&&sec.nar===true),e=el(),d=+cur.d||0,tm=cur.tm||'fixed',wn=cur.warn!==false&&!isN;
  const tg=tm==='range'?(cur.hi||d):tm==='free'?0:d, f=tg?(wn?e/tg:Math.min(1,e/tg)):0, over=!!(wn&&tg&&e>tg);
@@ -635,7 +664,7 @@ $('edit').addEventListener('click',e=>{
  if(a==='addTeam'){P.team=P.team||[];P.team.push({id:'t'+now(),n:'Impro '+(P.team.filter(m=>m.r==='impro').length+1),r:'impro'})}
  if(a==='delTeam'){const m=P.team.splice(i,1)[0];if(m)P.secs.forEach(x=>{if(x.who)x.who=x.who.filter(w=>w!==m.id)})}
  if(a==='toLib'){const c=clone(sc);c.id='b'+now();delete c.who;LIB.blocks=LIB.blocks||[];const k=LIB.blocks.findIndex(x=>x.title===c.title);if(k>=0)LIB.blocks[k]=c;else LIB.blocks.push(c);commitP(false);b.textContent=T('saved');return}
- if(a==='resetShow'){S=DEF_LIVE();commitL();return}
+ if(a==='resetShow'){resetLive();return}
  commitP();
 });
 {let dg=null;
@@ -645,6 +674,41 @@ $('edit').addEventListener('click',e=>{
  $('edit').addEventListener('pointerup',end);$('edit').addEventListener('pointercancel',end);
 }
 
+/* ---------- rexistro ---------- */
+let logSel=null;
+const hms=t=>{const d=new Date(t);return d.toTimeString().slice(0,8)};
+function runSegs(run,endT){const ev=(run.ev||[]).filter(e=>e.ty==='start'||e.ty==='go'||e.ty==='close');const out=[];
+ for(let i=0;i<ev.length;i++){const e=ev[i];if(e.ty==='close')break;const nx=ev[i+1];const t1=nx?nx.t:endT;const b=(run.plan||[])[e.s]||{};const st=(b.st||[])[e.k]||{};
+  const pz=(run.ev||[]).filter(x=>x.ty==='pause'&&x.t>=e.t&&x.t<t1).length;out.push({t0:e.t,t1,s:e.s,k:e.k,bt:b.ti||'',nar:b.nar,pn:st.n||'',pd:st.d||0,dur:(t1-e.t)/1000,pz})}return out}
+function curRun(){return S.ev&&S.ev.some(e=>e.ty==='start')?Object.assign(buildRun(),{id:'live',live:true}):null}
+function renderLog(){
+ const runs=[];const cr=curRun();if(cr)runs.push(cr);(LIB.runs||[]).forEach(r=>runs.push(r));
+ let h=`<h2>${esc(T('logTitle'))}</h2>`;
+ if(!runs.length){$('log').innerHTML=h+`<div class="card dim">${esc(T('noLogs'))}</div>`;return}
+ if(!logSel||!runs.some(r=>r.id===logSel))logSel=runs[0].id;
+ const run=runs.find(r=>r.id===logSel),endT=run.live?now():run.end;
+ h+=`<div class="runs">`+runs.map(r=>`<button data-l="${esc(r.id)}" class="${r.id===logSel?'on':''}">${r.live?'● '+esc(T('live')):esc(new Date(r.at).toLocaleDateString(lang,{day:'numeric',month:'short'}))+' · '+esc(r.name)}</button>`).join('')+`</div>`;
+ const sg=runSegs(run,endT),t0=sg.length?sg[0].t0:run.at,tot=(endT-t0)/1000,plan=(run.plan||[]).reduce((a,b)=>a+(b.st||[]).reduce((x,y)=>x+y.d,0),0);
+ const dTot=tot-plan;
+ h+=`<div class="card"><b>${esc(run.title||'')}${run.name?' · '+esc(run.name):''}</b><div class="kp num"><div><span class="dim">${esc(T('startAt'))}</span><b>${hms(t0).slice(0,5)}</b></div><div><span class="dim">${esc(T('endAt2'))}</span><b>${run.live?'—':hms(endT).slice(0,5)}</b></div><div><span class="dim">${esc(T('totalReal'))}</span><b>${fmt(tot)}</b></div><div><span class="dim">${esc(T('planned2'))}</span><b>${fmt(plan)}</b><span class="${dTot>0?'late':'early'}">${dTot>0?'+':'−'}${fmt(Math.abs(dTot))}</span></div></div></div>`;
+ const agg={};sg.forEach(x=>{agg[x.s]=(agg[x.s]||0)+x.dur});
+ const mx=Math.max(1,...(run.plan||[]).map((b,i)=>Math.max(agg[i]||0,(b.st||[]).reduce((a,y)=>a+y.d,0))));
+ h+=`<div class="card"><b>${esc(T('byBlock'))}</b>`+(run.plan||[]).map((b,i)=>{const pl=(b.st||[]).reduce((a,y)=>a+y.d,0),re=agg[i]||0;if(!pl&&!re)return'';const c=b.nar?['#888','#888']:PAL[(run.plan.slice(0,i).filter(x=>!x.nar).length)%PAL.length];const d=re-pl;
+  return `<div class="bk"><span>${esc(b.ti)}</span><span class="br"><i style="width:${re/mx*100}%;background:linear-gradient(90deg,${c[0]},${c[1]})"></i><u style="left:${pl/mx*100}%"></u></span><span class="num ${d>30?'late':d<-30?'early':''}">${fmt(re)}</span></div>`}).join('')+`<div class="dim">${esc(T('logHelp'))}</div></div>`;
+ h+=`<div class="card"><b>${esc(T('steps2'))}</b><table class="num"><tr><th>${esc(T('hour'))}</th><th>${esc(T('blk'))}</th><th>${esc(T('real'))}</th><th>${esc(T('planned2'))}</th></tr>`+sg.map(x=>{const d=x.dur-x.pd;return `<tr><td>${hms(x.t0)}</td><td>${esc(x.bt)}${x.pn&&x.pn!==x.bt?' · '+esc(x.pn):''}${x.pz?` <span class="ev">(${x.pz} ${esc(T('pauses'))})</span>`:''}</td><td class="${x.pd&&d>15?'late':''}">${fmt(x.dur)}</td><td>${x.pd?fmt(x.pd):'—'}</td></tr>`}).join('')+`</table>`;
+ const msgs=(run.ev||[]).filter(e=>e.ty==='msg');if(msgs.length)h+=`<div class="dim">${esc(T('msgs'))}: `+msgs.map(m=>hms(m.t).slice(0,5)+' «'+esc(m.tx)+'»').join(' · ')+`</div>`;
+ h+=`</div><div class="tools"><button data-l2="copy">${esc(T('copyLog'))}</button>${run.live?'':`<button data-l2="del">${esc(T('del'))}</button>`}</div>`;
+ $('log').innerHTML=h;
+}
+function logText(){const runs=[];const cr=curRun();if(cr)runs.push(cr);(LIB.runs||[]).forEach(r=>runs.push(r));const run=runs.find(r=>r.id===logSel);if(!run)return'';const sg=runSegs(run,run.live?now():run.end);
+ return (run.title||'')+' · '+(run.name||'')+'\n'+sg.map(x=>hms(x.t0)+'\t'+x.bt+(x.pn&&x.pn!==x.bt?' · '+x.pn:'')+'\t'+fmt(x.dur)+'\t'+(x.pd?fmt(x.pd):'')).join('\n')}
+$('log').addEventListener('click',async e=>{const b=e.target.closest('[data-l],[data-l2]');if(!b)return;
+ if(b.dataset.l){logSel=b.dataset.l;renderLog();return}
+ const a=b.dataset.l2;
+ if(a==='copy'){try{await navigator.clipboard.writeText(logText());b.textContent=T('copied')}catch(x){}}
+ if(a==='del'){if(!canCtl())return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=T('sure2');return}LIB.runs=(LIB.runs||[]).filter(r=>r.id!==logSel);logSel=null;libSave()}});
+
+setInterval(()=>{if(mode==='log'&&logSel==='live')renderLog()},5000);
 /* ---------- inicio ---------- */
 let homeTab='login',homeFmt=null;
 function renderHome(){
@@ -656,22 +720,25 @@ function renderHome(){
   const fs=LIB.formats,cur=activeShow();
   if(!homeFmt||!fs.some(f=>f.id===homeFmt))homeFmt=cur?cur.fid:(fs[0]||{}).id;
   const f=fs.find(x=>x.id===homeFmt)||fs[0];
-  h=`<h1>${esc(T('hi'))} ${esc(SALA)}</h1>`+(RCODE?`<div class="card"><div class="row"><div><div class="dim">${esc(T('roomCode'))}</div><b style="font-size:26px;letter-spacing:.12em">${esc(RCODE)}</b></div><button class="go" data-h="qr" style="min-height:44px;padding:0 18px">QR</button></div><div class="dim">${esc(T('codeHelp'))}</div></div>`:'')+`<div class="dim">${esc(T('pickFmt'))}</div><div class="chips">`+fs.map(x=>`<button data-h="fmt" data-v="${esc(x.id)}" class="${x.id===homeFmt?'on':''}" style="--fc:${esc(x.c1)}">${esc(x.name)}</button>`).join('')+`</div><div class="dim">${esc(T('pickShow'))}</div><div class="card">`+
-   LIB.shows.filter(x=>f&&x.fid===f.id).map(x=>`<div class="show ${x.id===LIB.active?'on':''}" style="--fc:${esc(f.c1)}"><div><b>${esc(x.name)}</b><span>${esc(x.date||'')}${x.id===LIB.active?' · '+esc(T('isActive')):''}</span></div><button data-h="stage" data-v="${esc(x.id)}">${esc(T('stage'))}</button><button class="p" data-h="remote" data-v="${esc(x.id)}">${esc(T('remote'))}</button></div>`).join('')+`</div><div class="dim">${esc(T('homeHelp'))}</div>`;
+  h=`<h1>${esc(T('hi'))} ${esc(SALA)}</h1>`+(S.open&&RCODE?`<div class="card"><div class="row"><div><div class="dim">${esc(T('roomOpen'))} · ${esc(T('roomCode'))}</div><b style="font-size:26px;letter-spacing:.12em">${esc(RCODE)}</b></div><button class="go" data-h="qr" style="min-height:44px;padding:0 18px">QR</button></div><div class="dim">${esc(T('codeHelp'))}</div></div>`:`<div class="card"><div class="row"><div><b>${esc(T('roomClosed'))}</b><div class="dim">${esc(T('roomHelp'))}</div></div><button class="go" data-h="open" style="min-height:44px;padding:0 18px">${esc(T('openRoom'))}</button></div></div>`)+`<div class="dim">${esc(T('pickFmt'))}</div><div class="chips">`+fs.map(x=>`<button data-h="fmt" data-v="${esc(x.id)}" class="${x.id===homeFmt?'on':''}" style="--fc:${esc(x.c1)}">${esc(x.name)}</button>`).join('')+`</div><div class="dim">${esc(T('pickShow'))}</div><div class="card">`+
+   LIB.shows.filter(x=>f&&x.fid===f.id).map(x=>`<div class="show ${x.id===LIB.active?'on':''}" style="--fc:${esc(f.c1)}"><div><b>${esc(x.name)}</b><span>${esc(x.date||'')}${x.id===LIB.active?' · '+esc(T('isActive')):''}</span></div><button data-h="stage" data-v="${esc(x.id)}">${esc(T('stage'))}</button><button class="p" data-h="remote" data-v="${esc(x.id)}">${esc(T('remote'))}</button></div>`).join('')+`</div><div class="dim">${esc(T('homeHelp'))}</div><button data-h="logs" style="background:var(--bg2);border:1px solid var(--line);font-weight:700">${esc(T('logs'))} (${(LIB.runs||[]).length+((S.ev||[]).some(e=>e.ty==='start')?1:0)})</button>`;
  }
  $('home').innerHTML=h;
 }
 function viewURL(){return location.origin+location.pathname+'?sala='+RCODE}
-function showQR(){const bx=$('qrBox');if(!RCODE)return;bx.innerHTML=`<div class="dim">${esc(T('roomCode'))}</div><div class="code">${esc(RCODE)}</div><div class="qr" id="qrSvg"></div><div class="dim">${esc(viewURL())}</div><div style="display:flex;gap:8px"><button data-q2="copy">${esc(T('copy2'))}</button><button data-q2="new">${esc(T('newCode'))}</button><button data-q2="close">${ic('x',18)}</button></div>`;bx.classList.remove('hide');
+function showQR(){const bx=$('qrBox');if(!RCODE)return;bx.innerHTML=`<div class="dim">${esc(T('roomCode'))}</div><div class="code">${esc(RCODE)}</div><div class="qr" id="qrSvg"></div><div class="dim">${esc(viewURL())}</div><div style="display:flex;gap:8px"><button data-q2="copy">${esc(T('copy2'))}</button><button data-q2="new">${esc(T('newCode'))}</button><button data-q2="close">${ic('x',18)}</button></div>`+(canCtl()&&S.open?`<button data-q2="end" style="background:#3a1414;color:#ffb3b3;min-height:44px;padding:0 18px">${esc(T('closeRoom'))}</button><div class="dim">${esc(T('closeHelp'))}</div>`:'');bx.classList.remove('hide');
  const draw=()=>{try{const q=qrcode(0,'M');q.addData(viewURL());q.make();$('qrSvg').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}};
  if(window.qrcode)draw();else loadJS('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js').then(draw).catch(()=>{})}
 $('qrBox').addEventListener('click',async e=>{const b=e.target.closest('[data-q2]');if(!b){if(e.target.id==='qrBox')$('qrBox').classList.add('hide');return}const a=b.dataset.q2;
  if(a==='close')$('qrBox').classList.add('hide');
+ if(a==='end'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=T('sure2');return}closeRoom();$('qrBox').classList.add('hide');return}
  if(a==='copy'){try{await navigator.clipboard.writeText(viewURL());b.textContent=T('copied')}catch(x){}}
  if(a==='new'){if(!sb||!TOK)return;if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent=T('sure2');return}try{const r=await sb.rpc('esc_newcode',{p_token:TOK});if(r.data){RCODE=r.data;ls.set('esc_code',RCODE);showQR();renderSoft()}}catch(x){}}});
-$('rQR').addEventListener('click',showQR);
+$('rQR').addEventListener('click',()=>{if(!S.open)openRoom();showQR()});
 $('home').addEventListener('click',async e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,v=b.dataset.v;
  if(a==='qr'){showQR();return}
+ if(a==='open'){openRoom();showQR();return}
+ if(a==='logs'){logSel=null;setMode('log');return}
  if(a==='view'){const c=($('hC').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c)location.href=location.pathname+'?sala='+c;return}
  if(a==='tab'){homeTab=v;renderHome();return}
  if(a==='go'){const er=$('hErr');er.textContent='';b.disabled=true;const ok=await login($('hU').value,$('hP').value,homeTab==='reg');b.disabled=false;if(!ok&&$('hErr'))$('hErr').textContent=T(homeTab==='reg'?'regBad':'lgBad');return}
@@ -702,7 +769,7 @@ function renderCfg(){
  $('cfg').innerHTML=h;
 }
 function libSave(){if(!canCtl()){render();return}LIB.t=now();ls.set(KL,LIB);write('p');render()}
-function setActive(id){LIB.active=id;P=activePlan();S=DEF_LIVE();clamp();S.t=now();write('l');libSave()}
+function setActive(id){archiveRun();LIB.active=id;P=activePlan();S=DEF_LIVE();clamp();S.t=now();write('l');libSave()}
 function applyNar(f){LIB.shows.filter(x=>x.fid===f.id).forEach(sh=>{let fi=true;sh.plan.secs.forEach(x=>{if(x.nar===true){x.d=fi?f.narI:f.narD;fi=false}})})}
 $('cfg').addEventListener('change',e=>{
  const t=e.target;if(t.id==='selShow'){setActive(t.value);return}
@@ -715,7 +782,7 @@ let armC=null;
 $('cfg').addEventListener('click',e=>{
  const b=e.target.closest('[data-c]');if(!b)return;const a=b.dataset.c,i=+b.dataset.i;
  if(a==='logout'){logout();return}
- if(a==='resetShow'){if(armC!==b){armC=b;b.classList.add('warn');setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn')}},3000);return}armC=null;b.classList.remove('warn');S=DEF_LIVE();commitL();return}
+ if(a==='resetShow'){if(armC!==b){armC=b;b.classList.add('warn');setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn')}},3000);return}armC=null;b.classList.remove('warn');resetLive();return}
  if(a==='copy'){try{navigator.clipboard.writeText(b.dataset.u).then(()=>{b.textContent=T('copied')}).catch(()=>{})}catch(e){}return}
  if(a==='delShow'||a==='delFmt'||a==='delCia'||a==='delBlk'){if(armC!==b){armC=b;b.classList.add('warn');b.textContent='?';setTimeout(()=>{if(armC===b){armC=null;b.classList.remove('warn');b.innerHTML=ic('x',20)}},3000);return}armC=null}
  if(a==='act'){setActive(LIB.shows[i].id);return}
@@ -731,8 +798,8 @@ $('cfg').addEventListener('click',e=>{
 });
 
 /* ---------- events ---------- */
-{let arm=false,tm=null;const b=$('rReset');b.addEventListener('click',()=>{if(!canCtl())return;if(!arm){arm=true;b.classList.add('warn');b.innerHTML=ic('reset',18)+esc(T('sure2'));tm=setTimeout(()=>{arm=false;b.classList.remove('warn');b.innerHTML=ic('reset',18)+esc(T('resetShort'))},3000);return}clearTimeout(tm);arm=false;b.classList.remove('warn');S=DEF_LIVE();commitL()})}
-function sendMsg(tx){if(!canCtl())return;tx=String(tx||'').trim();if(!tx)return;S.msg={tx,t:now()};commitL()}
+{let arm=false,tm=null;const b=$('rReset');b.addEventListener('click',()=>{if(!canCtl())return;if(!arm){arm=true;b.classList.add('warn');b.innerHTML=ic('reset',18)+esc(T('sure2'));tm=setTimeout(()=>{arm=false;b.classList.remove('warn');b.innerHTML=ic('reset',18)+esc(T('resetShort'))},3000);return}clearTimeout(tm);arm=false;b.classList.remove('warn');resetLive()})}
+function sendMsg(tx){if(!canCtl())return;tx=String(tx||'').trim();if(!tx)return;S.msg={tx,t:now()};logEv('msg',{tx});commitL()}
 $('rMsgGo').addEventListener('click',()=>{sendMsg($('rMsg').value);$('rMsg').value=''});
 $('rMsg').addEventListener('keydown',e=>{if(e.key==='Enter'){sendMsg($('rMsg').value);$('rMsg').value=''}});
 $('rMsgClr').addEventListener('click',()=>{if(!canCtl())return;S.msg=null;commitL()});
